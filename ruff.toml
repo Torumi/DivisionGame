@@ -1,0 +1,47 @@
+exclude = [
+    ".venv",
+    ".ruff_cache",
+    ".idea",
+    "division_game/forms/*",
+]
+
+line-length = 88
+indent-width = 4
+
+[format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "B",
+    "UP",
+    "C4",
+    "SIM",
+    "N",
+    "PL",
+    "RUF",
+    "ICN",
+    "ISC",
+    "NPY",
+    "UP006",
+    "TC"
+]
+ignore = [
+    "E501",
+    "TC006",
+    "TC007",
+    "TC010",
+]
+unfixable = [
+    "ISC004"
+]
+
+[lint.per-file-ignores]
+"__init__.py" = ["F401"]

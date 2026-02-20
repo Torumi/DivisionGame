@@ -1,0 +1,31 @@
+repos:
+- repo: https://github.com/pre-commit/pre-commit-hooks
+  rev: v2.3.0
+  hooks:
+    - id: end-of-file-fixer
+      exclude: '(\.ui$|^division_game/forms/)'
+    - id: trailing-whitespace
+      exclude: '(\.ui$|^division_game/forms/)'
+    - id: check-ast
+    - id: check-yaml
+- repo: local
+  hooks:
+    - id: uv-lock
+      name: Run uv lock
+      entry: bash -c 'uv lock && git add uv.lock && echo "uv.lock updated"'
+      language: system
+      files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
+      pass_filenames: false
+    - id: ruff-format
+      name: Run ruff formatter
+      entry: uvx ruff format
+      language: system
+      files: .\.py$
+      pass_filenames: true
+
+    - id: ruff-check
+      name: Run ruff linter
+      entry: uvx ruff check --fix
+      language: system
+      files: .\.py$
+      pass_filenames: true
