@@ -5,12 +5,12 @@ exclude = [
     "division_game/forms/*",
 ]
 
-line-length = 88
+line-length = 79
 indent-width = 4
 
 [format]
 quote-style = "double"
-indent-style = "space"
+indent-style = "tab"
 skip-magic-trailing-comma = false
 line-ending = "lf"
 
@@ -38,6 +38,7 @@ ignore = [
     "TC006",
     "TC007",
     "TC010",
+    "W191",
 ]
 unfixable = [
     "ISC004"
