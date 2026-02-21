@@ -1,14 +1,9 @@
 # DivisionGame
 
 ## Prerequisites
-- [Python 3.12.8](https://www.python.org/downloads/release/python-3128/)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ## Installation
-
-### Install Python
-
-Download and install **Python 3.12.8** from the [official Python website](https://www.python.org/downloads/release/python-3128/).
 
 ### Install uv
 
@@ -20,10 +15,9 @@ Open a terminal window in the project's root and run command:
 ```shell
 uv sync --no-dev
 ```
-This will create a virtual environment at `.venv` and install all the required packages. Finally, activate your virtual environment:
+This will install required version of Python, create a virtual environment at `.venv` and install all the required packages. Finally, activate your virtual environment:
  - MacOS/Linux: `source .venv/bin/activate`
  - Windows: `.venv\Scripts\activate`
-
 
 ## Usage
 
