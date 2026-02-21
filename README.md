@@ -43,4 +43,4 @@ pre-commit install
 ```
 Don't push any changes to the `master` branch. Instead, create a new branch and submit a pull request.
 
-Project uses ruff linter. Cheks ar run in pre-commit hook. Some errors can be fixed automatically by running `uv run ruff --fix`.
+Project uses ruff linter. Cheks are run in pre-commit hook. Some errors can be fixed automatically by running `uv run ruff --fix`.
