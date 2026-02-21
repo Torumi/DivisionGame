@@ -8,23 +8,13 @@ repos:
       exclude: '(\.ui$|^division_game/forms/)'
     - id: check-ast
     - id: check-yaml
-- repo: local
+- repo: https://github.com/astral-sh/uv-pre-commit
+  rev: 0.10.4
   hooks:
     - id: uv-lock
-      name: Run uv lock
-      entry: bash -c 'uv lock && git add uv.lock && echo "uv.lock updated"'
-      language: system
-      files: ^(uv\.lock|pyproject\.toml|uv\.toml)$
-      pass_filenames: false
-    - id: ruff-format
-      name: Run ruff formatter
-      entry: uvx ruff format
-      language: system
-      files: .\.py$
-      pass_filenames: true
+- repo: https://github.com/astral-sh/ruff-pre-commit
+  rev: v0.15.2
+  hooks:
     - id: ruff-check
-      name: Run ruff linter
-      entry: uvx ruff check --fix
-      language: system
-      files: .\.py$
-      pass_filenames: true
+      args: [--fix]
+    - id: ruff-format
