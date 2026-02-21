@@ -22,7 +22,6 @@ repos:
       language: system
       files: .\.py$
       pass_filenames: true
-
     - id: ruff-check
       name: Run ruff linter
       entry: uvx ruff check --fix
