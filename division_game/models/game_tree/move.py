@@ -13,17 +13,18 @@ from enum import Enum
 
 
 class Move(Enum):
-    """Legal moves available to a player.
+	"""Legal moves available to a player.
 
-    Each move corresponds to dividing the current number by a fixed factor.
+	Each move corresponds to dividing the current number by a fixed factor.
 
-    Notes
-    -----
-    - Enum values are strings.
-    - To convert a factor to a move, use: `Move(str(factor))`.
-    """
-    # AI generated and human reviewed docstring.
+	Notes
+	-----
+	- Enum values are integers.
+	- To convert a factor to a move, use: `Move(factor)`.
+	"""
 
-    DIVIDE_BY_2 = "2"
-    DIVIDE_BY_3 = "3"
-    DIVIDE_BY_4 = "4"
+	# AI generated and human reviewed docstring.
+
+	DIVIDE_BY_2 = 2
+	DIVIDE_BY_3 = 3
+	DIVIDE_BY_4 = 4
