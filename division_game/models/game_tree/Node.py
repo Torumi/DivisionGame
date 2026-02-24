@@ -35,10 +35,15 @@ class Node:
 
     terminal:
         Whether this node represents an end-of-game state.
+
+    was_deadlock:
+        Indicates whether this node was produced from a deadlock
+        resolution step.
     """
     # AI generated and human reviewed docstring.
 
     state: State
     value: float | None = None
-    children: dict[Move, "Node"] = field(default_factory=dict)
+    children: dict[Move, Node] = field(default_factory = dict)
+    was_deadlock: bool = False
     terminal: bool = False
