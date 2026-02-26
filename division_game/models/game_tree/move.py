@@ -1,4 +1,4 @@
-"""division_game.models.game_tree.Move
+"""division_game.models.game_tree.move
 
 This module defines the set of legal moves in the game.
 

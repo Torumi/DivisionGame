@@ -1,4 +1,4 @@
-"""division_game.models.game_tree.GameTree
+"""division_game.models.game_tree.game_tree
 
 Game tree construction and incremental expansion.
 

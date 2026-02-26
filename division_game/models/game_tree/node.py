@@ -1,4 +1,4 @@
-"""division_game.models.game_tree.Node
+"""division_game.models.game_tree.node
 
 Tree node used by minimax / alpha-beta search.
 

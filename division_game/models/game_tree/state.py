@@ -1,4 +1,4 @@
-"""division_game.models.game_tree.State
+"""division_game.models.game_tree.state
 
 A compact, immutable snapshot of the game at a particular point in time.
 
