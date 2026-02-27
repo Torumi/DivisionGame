@@ -144,7 +144,7 @@ class GameTree:
 		) or self.root.terminal:
 			return
 
-		self.__build_recursive(self.root, on_node_expand)
+		self.__build_recursive(self.root, on_node_expand=on_node_expand)
 
 	def __build_recursive(
 		self,
@@ -195,13 +195,16 @@ class GameTree:
 				player_score = list(node.state.player_score)
 				bank_score = node.state.bank_score
 
-				was_deadlock = len(_get_possible_moves(num)) == 0
+				was_deadlock = (
+					len(_get_possible_moves(num)) == 0
+					and num > settings.NUMBER_MIN_VALUE
+				)
 				terminal = False
 
 				if was_deadlock:
 					# Deadlock resolution: nearest multiple of 12, bank -1.
 					# AI generated and human reviewed comment.
-					num = int(12 * round(num / 12))
+					num = int(12 * (round(num / 12) or 1))
 					bank_score -= 1
 				else:
 					# Player score update.
