@@ -192,10 +192,7 @@ class GameTree:
 				player_score = list(node.state.player_score)
 				bank_score = node.state.bank_score
 
-				was_deadlock = (
-					len(_get_possible_moves(num)) == 0
-					and num > settings.NUMBER_MIN_VALUE
-				)
+				was_deadlock = len(_get_possible_moves(num)) == 0
 				terminal = False
 
 				if was_deadlock:
