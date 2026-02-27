@@ -258,18 +258,16 @@ class GameTree:
 			currently built subtree from the root.
 		"""
 
-		def _print(
-			node: Node, depth: int = 0, move: Move | None = None
-		) -> None:
-			if max_depth is not None and depth > max_depth:
-				return
+		# prefix components:
+		space = "    "
+		branch = "│   "
+		# pointers:
+		tee = "├── "
+		last = "└── "
 
-			indent = "	" * depth
-			move_part = f"[{move.name}] " if move is not None else ""
-
+		def format_node(node: Node) -> str:
 			state = node.state
-			print(
-				f"{indent}{move_part}"
+			return (
 				f"number={state.number}, "
 				f"score={state.player_score}, "
 				f"bank={state.bank_score}, "
@@ -277,9 +275,31 @@ class GameTree:
 				f"terminal={node.terminal}"
 			)
 
-			for child_move, child in node.children.items():
-				_print(child, depth + 1, child_move)
+		def _print(node: Node, depth: int = 1, prefix: str = "") -> None:
+			if max_depth is not None and depth > max_depth:
+				return
+
+			contents = node.children
+			# contents each get pointers that are ├── with a final └── :
+			pointers = [tee] * (len(contents) - 1) + [last]
+			for pointer, (move, child) in zip(
+				pointers, contents.items(), strict=False
+			):
+				move_part = f"[{move.name}] " if move is not None else ""
+				print(prefix + pointer + move_part + format_node(child))
+				if len(child.children) != 0:  # extend the prefix and recurse:
+					extension = branch if pointer == tee else space
+					# i.e. space because last, └── , above so no more |
+					_print(child, depth + 1, prefix=prefix + extension)
 
 		print("\n=== GAME TREE DEBUG PRINT ===")
-		_print(self.root, 0)
+		print("Max depth: ", max_depth, "\n")
+		print(format_node(self.root))
+		_print(self.root)
 		print("=== END TREE ===\n")
+
+
+if __name__ == "__main__":
+	GameTree(
+		first_player_index=0, max_depth=None, initial_number=120
+	).debug_print_tree(max_depth=3)
