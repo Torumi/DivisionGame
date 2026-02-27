@@ -6,7 +6,7 @@ A `Node` wraps a `State` and stores links to children that result from applying
 legal moves. Children are stored in a dict keyed by `Move` so the tree can be
 re-rooted efficiently after a player makes a move.
 """
-# AI generated and human reviewed docstring
+# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class Node:
 		Whether this node represents an end-of-game state.
 	"""
 
-	# AI generated and human reviewed docstring.
+	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	state: State
 	value: float | None = None
