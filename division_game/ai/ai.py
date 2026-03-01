@@ -1,184 +1,266 @@
-"""division_game.models.game_tree.ai
-
-Artificial Intelligence search algorithms and evaluation heuristics.
-
-This module provides the evaluation function, minimax, and alpha-beta
-pruning algorithms to determine the best move for the AI player.
-"""
-
 from __future__ import annotations
 
 import math
+import operator
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from division_game import settings
+
 if TYPE_CHECKING:
-    from division_game.models.game_tree.move import Move
-    from division_game.models.game_tree.node import Node
+    from division_game.models.game_tree import Move, Node
 
 
-def evaluate(node: Node, max_player_idx: int) -> float:
-    """Evaluate the given node from the perspective of the maximizing player.
+@dataclass
+class SearchResult:
+    """Container for the result of a search algorithm computation.
 
-    Parameters
-    ----------
-    node:
-        The node to evaluate.
-    max_player_idx:
-        The index of the player whose score is being maximized (0 or 1).
-
-    Returns
-    -------
-    float
-        The heuristic value of the node. Positive values favor the AI,
-        negative values favor the human opponent.
+    Attributes:
+        score: The evaluated score from the maximizing player's perspective.
+        move: The best move found, or None if at a terminal/leaf node.
+        visited_nodes: Total number of nodes visited during the search.
     """
-    min_player_idx = 1 - max_player_idx
-    score_diff = (
-        node.state.player_score[max_player_idx]
-        - node.state.player_score[min_player_idx]
-    )
 
-    if node.terminal:
-        if score_diff > 0:
-            return float(score_diff * 1000)
-        if score_diff < 0:
-            return float(score_diff * 1000)
-        return 0.0
+    # AI generated and human reviewed docstring.
 
-    return float(score_diff + (node.state.bank_score * 0.5))
+    score: float
+    move: Move | None
+    visited_nodes: int
 
 
-def minimax(
-    node: Node,
-    depth: int,
-    is_maximizing: bool,
-    max_player_idx: int,
-) -> tuple[float, Move | None, int]:
-    """Perform a standard minimax search to find the best move.
+class SearchAlgoBase(ABC):
+    """Abstract base class for game tree search algorithms.
 
-    Parameters
-    ----------
-    node:
-        The current game tree node.
-    depth:
-        The remaining search depth.
-    is_maximizing:
-        True if the current turn belongs to the maximizing player.
-    max_player_idx:
-        The index of the AI player.
+    Provides a common interface and shared evaluation logic for search
+    algorithms (e.g. Minimax, Alpha-Beta pruning) used in the division game.
 
-    Returns
-    -------
-    tuple[float, Move | None, int]
-        A tuple containing the best evaluation score, the best move to achieve it,
-        and the total number of nodes visited during the search.
+    Attributes:
+        max_player_idx: Index (0 or 1) of the player being maximized.
     """
-    if depth == 0 or node.terminal or not node.children:
-        return evaluate(node, max_player_idx), None, 1
 
-    best_move: Move | None = None
-    visited_nodes = 1
+    # AI generated and human reviewed docstring.
 
-    if is_maximizing:
-        max_eval = -math.inf
-        for move, child in node.children.items():
-            eval_score, _, child_visited = minimax(
-                child, depth - 1, False, max_player_idx
+    def __init__(self, max_player_idx: int) -> None:
+        """Initialize the search algorithm with a maximizing player index.
+
+        Args:
+            max_player_idx: The index of the maximizing player. Must be 0 or 1.
+
+        Raises:
+            ValueError: If max_player_idx is not 0 or 1.
+        """
+        # AI generated and human reviewed docstring.
+        if max_player_idx not in (0, 1):
+            raise ValueError(
+                f"max_player_idx must be 0 or 1, got {max_player_idx}"
             )
-            visited_nodes += child_visited
+        self.max_player_idx = max_player_idx
 
-            if eval_score > max_eval:
-                max_eval = eval_score
-                best_move = move
+    def evaluate(self, node: Node) -> float:
+        """Evaluate a node from the maximizing player's perspective.
 
-        node.value = max_eval
-        return max_eval, best_move, visited_nodes
+        For terminal nodes, returns a weighted score difference to indicate
+        a win or loss. For non-terminal nodes, combines the score difference
+        with a weighted bank score as a heuristic estimate.
 
-    min_eval = math.inf
-    for move, child in node.children.items():
-        eval_score, _, child_visited = minimax(
-            child, depth - 1, True, max_player_idx
+        Args:
+            node: The game tree node to evaluate.
+
+        Returns:
+            A float representing the heuristic value of the node. Positive
+            values favor the maximizing player; negative values favor the
+            minimizing player. Returns 0.0 for a draw at a terminal node.
+        """
+        # AI generated and human reviewed docstring.
+        min_player_idx = 1 - self.max_player_idx
+        score_diff = (
+            node.state.player_score[self.max_player_idx]
+            - node.state.player_score[min_player_idx]
         )
-        visited_nodes += child_visited
 
-        if eval_score < min_eval:
-            min_eval = eval_score
-            best_move = move
+        if node.terminal:
+            if score_diff != 0:
+                return float(score_diff * settings.HEURISTIC_WIN_MULTIPLIER)
+            return 0.0
 
-    node.value = min_eval
-    return min_eval, best_move, visited_nodes
+        return float(
+            score_diff
+            + (node.state.bank_score * settings.HEURISTIC_BANK_MULTIPLIER)
+        )
+
+    @abstractmethod
+    def compute(
+        self, node: Node, is_maximizing: bool, depth: int | None = None
+    ) -> SearchResult:
+        """Run the search algorithm from the given node.
+
+        Args:
+            node: The root node to search from.
+            is_maximizing: True if the current player is maximizing, False otherwise.
+            depth: Maximum search depth. Defaults to settings.AI_MAX_DEPTH if None.
+
+        Returns:
+            A SearchResult containing the best score, best move, and node count.
+        """
+        # AI generated and human reviewed docstring.
+        pass
 
 
-def alphabeta(  # noqa: PLR0913
-    node: Node,
-    depth: int,
-    alpha: float,
-    beta: float,
-    is_maximizing: bool,
-    max_player_idx: int,
-) -> tuple[float, Move | None, int]:
-    """Perform an alpha-beta pruning search to find the best move efficiently.
+class MiniMax(SearchAlgoBase):
+    """Minimax search algorithm for two-player zero-sum games.
 
-    Parameters
-    ----------
-    node:
-        The current game tree node.
-    depth:
-        The remaining search depth.
-    alpha:
-        The best already explored option along the path to the root for the maximizer.
-    beta:
-        The best already explored option along the path to the root for the minimizer.
-    is_maximizing:
-        True if the current turn belongs to the maximizing player.
-    max_player_idx:
-        The index of the AI player.
-
-    Returns
-    -------
-    tuple[float, Move | None, int]
-        A tuple containing the best evaluation score, the best move, and the total
-        number of nodes visited (which should be fewer than standard minimax).
+    Exhaustively searches the game tree up to a given depth, alternating
+    between maximizing and minimizing players at each level. No pruning is
+    applied, so all nodes within the depth limit are visited.
     """
-    if depth == 0 or node.terminal or not node.children:
-        return evaluate(node, max_player_idx), None, 1
 
-    best_move: Move | None = None
-    visited_nodes = 1
+    # AI generated and human reviewed docstring.
 
-    if is_maximizing:
-        max_eval = -math.inf
-        for move, child in node.children.items():
-            eval_score, _, child_visited = alphabeta(
-                child, depth - 1, alpha, beta, False, max_player_idx
+    def compute(
+        self, node: Node, is_maximizing: bool, depth: int | None = None
+    ) -> SearchResult:
+        """Run the Minimax algorithm from the given node.
+
+        Recursively evaluates all children up to `depth` levels deep,
+        returning the move that leads to the best outcome for the current player.
+
+        Args:
+            node: The current game tree node.
+            is_maximizing: True if the current player is maximizing.
+            depth: Remaining search depth. Defaults to settings.AI_MAX_DEPTH if None.
+
+        Returns:
+            A SearchResult with the best score, the move leading to it, and
+            the total number of nodes visited.
+
+        Raises:
+            ValueError: If a non-terminal node has no children (tree not built
+                deeply enough).
+        """
+        # AI generated and human reviewed docstring.
+        if depth is None:
+            depth = settings.AI_MAX_DEPTH
+
+        if depth == 0 or node.terminal:
+            return SearchResult(self.evaluate(node), None, 1)
+
+        if not node.children:
+            raise ValueError(
+                "Non-terminal node has no children — tree not built deeply enough"
             )
-            visited_nodes += child_visited
 
-            if eval_score > max_eval:
-                max_eval = eval_score
+        best_move: Move | None = None
+        visited_nodes = 1
+
+        best_eval = -math.inf if is_maximizing else math.inf
+        compare = operator.gt if is_maximizing else operator.lt
+
+        for move, child in node.children.items():
+            child_result = self.compute(child, not is_maximizing, depth - 1)
+            visited_nodes += child_result.visited_nodes
+
+            if compare(child_result.score, best_eval):
+                best_eval = child_result.score
                 best_move = move
 
-            alpha = max(alpha, eval_score)
+        return SearchResult(best_eval, best_move, visited_nodes)
+
+
+class AlphaBeta(SearchAlgoBase):
+    """Alpha-Beta pruning search algorithm for two-player zero-sum games.
+
+    An optimized variant of Minimax that prunes branches which cannot
+    influence the final decision, significantly reducing the number of
+    nodes evaluated without affecting the result.
+    """
+
+    # AI generated and human reviewed docstring.
+
+    def compute(
+        self, node: Node, is_maximizing: bool, depth: int | None = None
+    ) -> SearchResult:
+        """Run the Alpha-Beta search from the given node.
+
+        Initializes alpha/beta bounds and delegates to the internal
+        recursive search method.
+
+        Args:
+            node: The root node to search from.
+            is_maximizing: True if the current player is maximizing.
+            depth: Maximum search depth. Defaults to settings.AI_MAX_DEPTH if None.
+
+        Returns:
+            A SearchResult with the best score, the best move, and the total
+            number of nodes visited.
+        """
+        # AI generated and human reviewed docstring.
+        if depth is None:
+            depth = settings.AI_MAX_DEPTH
+
+        return self._search(node, is_maximizing, depth, -math.inf, math.inf)
+
+    def _search(
+        self,
+        node: Node,
+        is_maximizing: bool,
+        depth: int,
+        alpha: float,
+        beta: float,
+    ) -> SearchResult:
+        """Recursively search the game tree with alpha-beta pruning.
+
+        Prunes branches where the current node's value cannot improve the
+        outcome for the player making the decision higher up the tree:
+        - Alpha cutoff: maximizing player already has a better option elsewhere.
+        - Beta cutoff: minimizing player already has a better option elsewhere.
+
+        Args:
+            node: The current game tree node.
+            is_maximizing: True if the current player is maximizing.
+            depth: Remaining search depth.
+            alpha: Best score the maximizing player can guarantee so far.
+            beta: Best score the minimizing player can guarantee so far.
+
+        Returns:
+            A SearchResult with the best score, the best move, and the total
+            number of nodes visited.
+
+        Raises:
+            ValueError: If a non-terminal node has no children (tree not built
+                deeply enough).
+        """
+        # AI generated and human reviewed docstring.
+        if depth == 0 or node.terminal:
+            return SearchResult(self.evaluate(node), None, 1)
+
+        if not node.children:
+            raise ValueError(
+                "Non-terminal node has no children — tree not built deeply enough"
+            )
+
+        best_move: Move | None = None
+        visited_nodes = 1
+
+        best_eval = -math.inf if is_maximizing else math.inf
+        compare = operator.gt if is_maximizing else operator.lt
+
+        for move, child in node.children.items():
+            child_result = self._search(
+                child, not is_maximizing, depth - 1, alpha, beta
+            )
+            visited_nodes += child_result.visited_nodes
+
+            if compare(child_result.score, best_eval):
+                best_eval = child_result.score
+                best_move = move
+
+            if is_maximizing:
+                alpha = max(alpha, best_eval)
+            else:
+                beta = min(beta, best_eval)
+
             if beta <= alpha:
                 break
 
-        node.value = max_eval
-        return max_eval, best_move, visited_nodes
-
-    min_eval = math.inf
-    for move, child in node.children.items():
-        eval_score, _, child_visited = alphabeta(
-            child, depth - 1, alpha, beta, True, max_player_idx
-        )
-        visited_nodes += child_visited
-
-        if eval_score < min_eval:
-            min_eval = eval_score
-            best_move = move
-
-        beta = min(beta, eval_score)
-        if beta <= alpha:
-            break
-
-    node.value = min_eval
-    return min_eval, best_move, visited_nodes
+        return SearchResult(best_eval, best_move, visited_nodes)
