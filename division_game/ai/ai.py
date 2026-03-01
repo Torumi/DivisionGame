@@ -1,3 +1,11 @@
+"""division_game.ai.ai
+
+Search algorithms and evaluation heuristics.
+
+This module provides the evaluation function, minimax, and alpha-beta
+pruning algorithms to determine the best move for a player.
+"""
+# AI generated and human reviewed docstring.
 from __future__ import annotations
 
 import math
