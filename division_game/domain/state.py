@@ -1,10 +1,6 @@
-"""division_game.models.game_tree.state
+"""division_game.domain.state
 
 A compact, immutable snapshot of the game at a particular point in time.
-
-`State` is designed to be stored inside `Node` objects in the game tree.
-During tree generation we treat states as immutable: instead of mutating an
-existing state, a new `State` instance is created for each child node.
 """
 # AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
@@ -27,6 +23,12 @@ class State:
 
 	bank_score:
 		The current score stored in the bank.
+
+	was_deadlock:
+		Indicates whether a deadlock occurred as a result of applying the move.
+
+	terminal:
+		Indicated wether a state is terminal.
 	"""
 
 	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
@@ -34,6 +36,8 @@ class State:
 	number: int
 	player_score: tuple[int, int]
 	bank_score: int
+	was_deadlock: bool
+	terminal: bool
 
 	@classmethod
 	def initial(cls, initial_number: int) -> State:
@@ -47,7 +51,8 @@ class State:
 		Returns
 		-------
 		State
-			A state with both players' scores set to 0 and the bank set to 0.
+			A state with both players' scores set to 0 and the bank set to 0
+			and `was_deadlock`, `terminal` boolean flags are set to `False`
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
@@ -55,4 +60,6 @@ class State:
 			number=initial_number,
 			player_score=(0, 0),
 			bank_score=0,
+			was_deadlock=False,
+			terminal=False,
 		)
