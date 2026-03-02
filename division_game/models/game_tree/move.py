@@ -7,7 +7,7 @@ factors. The enum values are stored as strings so they can be easily
 serialized (e.g., to JSON) and mapped from a numeric factor via
 `Move(str(factor))`.
 """
-# AI generated and human reviewed docstring.
+# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 from enum import Enum
 
@@ -23,7 +23,7 @@ class Move(Enum):
 	- To convert a factor to a move, use: `Move(factor)`.
 	"""
 
-	# AI generated and human reviewed docstring.
+	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	DIVIDE_BY_2 = 2
 	DIVIDE_BY_3 = 3

@@ -6,7 +6,7 @@ A compact, immutable snapshot of the game at a particular point in time.
 During tree generation we treat states as immutable: instead of mutating an
 existing state, a new `State` instance is created for each child node.
 """
-# AI generated and human reviewed docstring.
+# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ class State:
 		The current score stored in the bank.
 	"""
 
-	# AI generated and human reviewed docstring.
+	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	number: int
 	player_score: tuple[int, int]
@@ -49,7 +49,7 @@ class State:
 		State
 			A state with both players' scores set to 0 and the bank set to 0.
 		"""
-		# AI generated and human reviewed docstring.
+		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 		return State(
 			number=initial_number,

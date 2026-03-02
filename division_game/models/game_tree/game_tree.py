@@ -6,7 +6,7 @@ This module contains `GameTree`, responsible for building a tree of `Node`
 objects up to a fixed depth. The tree is designed to be *incrementally*
 expanded:
 
-- `build_tree()` expands the current root node down to `max_depth`.
+- `build_tree()` expands the current root node down to `_max_depth`.
 - After a player makes a move, `apply_move()` re-roots the tree at the chosen
   child node and calls `build_tree()` again.
 
@@ -19,7 +19,7 @@ newly created child node during expansion, enabling external layers (e.g.,
 heuristic evaluation, logging, statistics collection) to attach data without
 changing the tree-building logic.
 """
-# AI generated and human reviewed docstring.
+# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 from collections.abc import Callable
 from typing import Literal
@@ -39,10 +39,6 @@ class GameTree:
 		Index of the player who is to move at the root of the tree.
 		Expected values are 0 or 1.
 
-	max_depth:
-		Maximum depth to build.
-		If `None`, the tree is expanded until terminal states (can be large).
-
 	initial_number:
 		Starting number chosen by the human player.
 
@@ -60,7 +56,7 @@ class GameTree:
 		gather diagnostics, or maintain caches in a separate AI/controller layer.
 	"""
 
-	# AI generated and human reviewed docstring.
+	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	root: Node
 	first_player_index: Literal[0, 1]
@@ -69,13 +65,12 @@ class GameTree:
 	def __init__(
 		self,
 		first_player_index: Literal[0, 1],
-		max_depth: int | None,
 		initial_number: int,
 		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
 		| None = None,
 	):
 		self.first_player_index = first_player_index
-		self._max_depth = max_depth
+		self._max_depth = settings.AI_MAX_DEPTH
 		self.root = Node(state=State.initial(initial_number))
 
 		if on_node_expand is not None:
@@ -112,7 +107,7 @@ class GameTree:
 			typically means the root has not been expanded yet, or the move is
 			illegal in the current state.
 		"""
-		# AI generated and human reviewed docstring.
+		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 		if move not in self.root.children:
 			raise KeyError(
@@ -137,7 +132,7 @@ class GameTree:
 			Optional callback invoked for each newly created child node during
 			expansion (and for the root node in constructor).
 		"""
-		# AI generated and human reviewed docstring
+		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 		if (
 			self._max_depth is not None and self._max_depth <= 0
@@ -156,7 +151,7 @@ class GameTree:
 		"""Recursively expand a subtree.
 
 		This method lazily generates `node.children` (only once per node) and
-		then recursively expands children until `max_depth` is reached.
+		then recursively expands children until `_max_depth` is reached.
 
 		Parameters
 		----------
@@ -170,9 +165,11 @@ class GameTree:
 			Optional callback invoked for each newly created child node at
 			`depth + 1` during expansion.
 		"""
-		# AI generated and human reviewed docstring.
+		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-		if self._max_depth is not None and depth >= self._max_depth:
+		if (
+			self._max_depth is not None and depth >= self._max_depth
+		) or node.terminal:
 			return
 
 		def _get_possible_moves(number: int) -> list[Move]:
@@ -195,10 +192,7 @@ class GameTree:
 				player_score = list(node.state.player_score)
 				bank_score = node.state.bank_score
 
-				was_deadlock = (
-					len(_get_possible_moves(num)) == 0
-					and num > settings.NUMBER_MIN_VALUE
-				)
+				was_deadlock = len(_get_possible_moves(num)) == 0
 				terminal = False
 
 				if was_deadlock:
@@ -247,7 +241,7 @@ class GameTree:
 			if not child.terminal:
 				self.__build_recursive(child, depth + 1, on_node_expand)
 
-	# AI generated and human reviewed method.
+	# AI generated and human reviewed method. ChatGPT, 2026, GPT-5.2
 	def debug_print_tree(self, max_depth: int | None = None) -> None:
 		"""Pretty-print the current tree structure to the terminal for debugging.
 
@@ -297,9 +291,3 @@ class GameTree:
 		print(format_node(self.root))
 		_print(self.root)
 		print("=== END TREE ===\n")
-
-
-if __name__ == "__main__":
-	GameTree(
-		first_player_index=0, max_depth=None, initial_number=120
-	).debug_print_tree(max_depth=3)
