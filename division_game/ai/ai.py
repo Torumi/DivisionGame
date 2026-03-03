@@ -5,7 +5,8 @@ Search algorithms and evaluation heuristics.
 This module provides the evaluation function, minimax, and alpha-beta
 pruning algorithms to determine the best move for a player.
 """
-# AI generated and human reviewed docstring.
+
+# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 from __future__ import annotations
 
 import math
@@ -30,7 +31,7 @@ class SearchResult:
         visited_nodes: Total number of nodes visited during the search.
     """
 
-    # AI generated and human reviewed docstring.
+    # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 
     score: float
     move: Move | None
@@ -47,7 +48,7 @@ class SearchAlgoBase(ABC):
         max_player_idx: Index (0 or 1) of the player being maximized.
     """
 
-    # AI generated and human reviewed docstring.
+    # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 
     def __init__(self, max_player_idx: int) -> None:
         """Initialize the search algorithm with a maximizing player index.
@@ -58,7 +59,7 @@ class SearchAlgoBase(ABC):
         Raises:
             ValueError: If max_player_idx is not 0 or 1.
         """
-        # AI generated and human reviewed docstring.
+        # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
         if max_player_idx not in (0, 1):
             raise ValueError(
                 f"max_player_idx must be 0 or 1, got {max_player_idx}"
@@ -80,7 +81,7 @@ class SearchAlgoBase(ABC):
             values favor the maximizing player; negative values favor the
             minimizing player. Returns 0.0 for a draw at a terminal node.
         """
-        # AI generated and human reviewed docstring.
+        # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
         min_player_idx = 1 - self.max_player_idx
         score_diff = (
             node.state.player_score[self.max_player_idx]
@@ -88,9 +89,7 @@ class SearchAlgoBase(ABC):
         )
 
         if node.terminal:
-            if score_diff != 0:
-                return float(score_diff * settings.HEURISTIC_WIN_MULTIPLIER)
-            return 0.0
+            return float(score_diff * settings.HEURISTIC_WIN_MULTIPLIER)
 
         return float(
             score_diff
@@ -111,7 +110,7 @@ class SearchAlgoBase(ABC):
         Returns:
             A SearchResult containing the best score, best move, and node count.
         """
-        # AI generated and human reviewed docstring.
+        # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
         pass
 
 
@@ -123,7 +122,7 @@ class MiniMax(SearchAlgoBase):
     applied, so all nodes within the depth limit are visited.
     """
 
-    # AI generated and human reviewed docstring.
+    # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 
     def compute(
         self, node: Node, is_maximizing: bool, depth: int | None = None
@@ -146,11 +145,11 @@ class MiniMax(SearchAlgoBase):
             ValueError: If a non-terminal node has no children (tree not built
                 deeply enough).
         """
-        # AI generated and human reviewed docstring.
+        # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
         if depth is None:
             depth = settings.AI_MAX_DEPTH
 
-        if depth == 0 or node.terminal:
+        if depth <= 0 or node.terminal:
             return SearchResult(self.evaluate(node), None, 1)
 
         if not node.children:
@@ -183,7 +182,7 @@ class AlphaBeta(SearchAlgoBase):
     nodes evaluated without affecting the result.
     """
 
-    # AI generated and human reviewed docstring.
+    # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 
     def compute(
         self, node: Node, is_maximizing: bool, depth: int | None = None
@@ -202,7 +201,7 @@ class AlphaBeta(SearchAlgoBase):
             A SearchResult with the best score, the best move, and the total
             number of nodes visited.
         """
-        # AI generated and human reviewed docstring.
+        # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
         if depth is None:
             depth = settings.AI_MAX_DEPTH
 
@@ -238,8 +237,8 @@ class AlphaBeta(SearchAlgoBase):
             ValueError: If a non-terminal node has no children (tree not built
                 deeply enough).
         """
-        # AI generated and human reviewed docstring.
-        if depth == 0 or node.terminal:
+        # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
+        if depth <= 0 or node.terminal:
             return SearchResult(self.evaluate(node), None, 1)
 
         if not node.children:
