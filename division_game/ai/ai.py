@@ -13,7 +13,7 @@ import math
 import operator
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from division_game import settings
 
@@ -51,7 +51,7 @@ class SearchAlgoBase(ABC):
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 
-	def __init__(self, max_player_idx: int) -> None:
+	def __init__(self, max_player_idx: Literal[0, 1]) -> None:
 		"""Initialize the search algorithm with a maximizing player index.
 
 		Args:
