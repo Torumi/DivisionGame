@@ -18,7 +18,8 @@ from typing import TYPE_CHECKING
 from division_game import settings
 
 if TYPE_CHECKING:
-    from division_game.models.game_tree import Move, Node
+    from division_game.domain import Move
+    from division_game.models.game_tree import Node
 
 
 @dataclass
@@ -88,7 +89,7 @@ class SearchAlgoBase(ABC):
             - node.state.player_score[min_player_idx]
         )
 
-        if node.terminal:
+        if node.state.terminal:
             return float(score_diff * settings.HEURISTIC_WIN_MULTIPLIER)
 
         return float(
@@ -149,7 +150,7 @@ class MiniMax(SearchAlgoBase):
         if depth is None:
             depth = settings.AI_MAX_DEPTH
 
-        if depth <= 0 or node.terminal:
+        if depth <= 0 or node.state.terminal:
             return SearchResult(self.evaluate(node), None, 1)
 
         if not node.children:
@@ -238,7 +239,8 @@ class AlphaBeta(SearchAlgoBase):
                 deeply enough).
         """
         # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
-        if depth <= 0 or node.terminal:
+
+        if depth <= 0 or node.state.terminal:
             return SearchResult(self.evaluate(node), None, 1)
 
         if not node.children:
