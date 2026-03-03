@@ -3,9 +3,9 @@ repos:
   rev: v2.3.0
   hooks:
     - id: end-of-file-fixer
-      exclude: '(\.ui$|^division_game/forms/)'
+      exclude: '(\.ui$|^division_game/forms/|\.qss$)'
     - id: trailing-whitespace
-      exclude: '(\.ui$|^division_game/forms/)'
+      exclude: '(\.ui$|^division_game/forms/|\.qss$)'
     - id: check-ast
     - id: check-yaml
 - repo: https://github.com/astral-sh/uv-pre-commit
