@@ -25,9 +25,8 @@ from collections.abc import Callable
 from typing import Literal
 
 from division_game import settings
-from division_game.models.game_tree.move import Move
+from division_game.domain import GameRules, Move, State
 from division_game.models.game_tree.node import Node
-from division_game.models.game_tree.state import State
 
 
 class GameTree:
@@ -35,46 +34,62 @@ class GameTree:
 
 	Parameters
 	----------
-	first_player_index:
+	first_player_idx:
 		Index of the player who is to move at the root of the tree.
 		Expected values are 0 or 1.
 
 	initial_number:
-		Starting number chosen by the human player.
+		Starting number chosen by the player.
 
 	on_node_expand:
 		Optional callback invoked when a node becomes available to external
 		observers.
 
-		The callback is called as `on_node_expand(node, first_player_index, depth)`
+		The callback is called as `on_node_expand(node, first_player_idx, depth)`
 		where:
 		- `node` is the `Node` instance being reported (root or a newly created child),
-		- `first_player_index` is the player index at the current root (0 or 1),
+		- `first_player_idx` is the player index at the current root (0 or 1),
 		- `depth` is the node depth from the current root (root has depth 0).
 
 		This can be used to compute and store heuristic values (e.g., in `node.value`),
 		gather diagnostics, or maintain caches in a separate AI/controller layer.
+
+	Raises
+	------
+	ValueError
+		If the given player index is neither 0 nor 1, or if the given number reaches
+		settings.MIN_NUMBER_VALUE limit.
 	"""
 
 	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	root: Node
-	first_player_index: Literal[0, 1]
+	first_player_idx: Literal[0, 1]
 	_max_depth: int | None
 
 	def __init__(
 		self,
-		first_player_index: Literal[0, 1],
+		first_player_idx: Literal[0, 1],
 		initial_number: int,
 		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
 		| None = None,
 	):
-		self.first_player_index = first_player_index
+		if first_player_idx not in (0, 1):
+			raise ValueError(
+				f"Player index {first_player_idx} not allowed - use 0 or 1."
+			)
+
+		if initial_number <= settings.NUMBER_MIN_VALUE:
+			raise ValueError(
+				f"Number reached minimum limit already: {settings.NUMBER_MIN_VALUE}"
+			)
+
+		self.first_player_idx = first_player_idx
 		self._max_depth = settings.AI_MAX_DEPTH
 		self.root = Node(state=State.initial(initial_number))
 
 		if on_node_expand is not None:
-			on_node_expand(self.root, self.first_player_index, 0)
+			on_node_expand(self.root, self.first_player_idx, 0)
 
 		self._build_tree(on_node_expand)
 
@@ -115,7 +130,7 @@ class GameTree:
 			)
 
 		self.root = self.root.children[move]
-		self.first_player_index ^= 1
+		self.first_player_idx ^= 1
 
 		self._build_tree(on_node_expand)
 
@@ -133,11 +148,6 @@ class GameTree:
 			expansion (and for the root node in constructor).
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
-
-		if (
-			self._max_depth is not None and self._max_depth <= 0
-		) or self.root.terminal:
-			return
 
 		self.__build_recursive(self.root, on_node_expand=on_node_expand)
 
@@ -169,79 +179,33 @@ class GameTree:
 
 		if (
 			self._max_depth is not None and depth >= self._max_depth
-		) or node.terminal:
+		) or node.state.terminal:
 			return
-
-		def _get_possible_moves(number: int) -> list[Move]:
-			return [
-				Move(f) for f in settings.ALLOWED_FACTORS if number % f == 0
-			]
 
 		children = node.children
 
 		if len(children) == 0:
-			possible_moves = _get_possible_moves(node.state.number)
+			possible_moves = GameRules.get_possible_moves(node.state)
 
 			for move in possible_moves:
-				# Who makes the move at this depth (root player depends on
-				# `first_player_index`).
-				# AI generated and human reviewed comment.
-				player_index = (self.first_player_index + depth) % 2
-
-				num = node.state.number // move.value
-				player_score = list(node.state.player_score)
-				bank_score = node.state.bank_score
-
-				was_deadlock = len(_get_possible_moves(num)) == 0
-				terminal = False
-
-				if was_deadlock:
-					# Deadlock resolution: nearest multiple of 12, bank -1.
-					# AI generated and human reviewed comment.
-					num = int(12 * (round(num / 12) or 1))
-					bank_score -= 1
-				else:
-					# Player score update.
-					# AI generated and human reviewed comment.
-					if num % 2 == 0:
-						player_score[player_index] -= 1
-					else:
-						player_score[player_index] += 1
-
-					# Bank update.
-					# AI generated and human reviewed comment.
-					if num % 5 == 0:
-						bank_score += 1
-
-				# Terminal rule.
-				# AI generated and human reviewed comment.
-				if num <= settings.NUMBER_MIN_VALUE:
-					player_score[player_index] += bank_score
-					bank_score = 0
-					terminal = True
+				player_idx = (self.first_player_idx + depth) % 2
+				state = GameRules.apply_move(node.state, move, player_idx)
 
 				children[move] = Node(
-					state=State(
-						number=num,
-						player_score=tuple(player_score),
-						bank_score=bank_score,
-					),
-					was_deadlock=was_deadlock,
-					terminal=terminal,
+					state=state,
 				)
 
 				if on_node_expand is not None:
 					on_node_expand(
-						children[move], self.first_player_index, depth + 1
+						children[move], self.first_player_idx, depth + 1
 					)
 
 			node.children = children
 
 		for child in children.values():
-			if not child.terminal:
+			if not child.state.terminal:
 				self.__build_recursive(child, depth + 1, on_node_expand)
 
-	# AI generated and human reviewed method. ChatGPT, 2026, GPT-5.2
 	def debug_print_tree(self, max_depth: int | None = None) -> None:
 		"""Pretty-print the current tree structure to the terminal for debugging.
 
@@ -265,8 +229,8 @@ class GameTree:
 				f"number={state.number}, "
 				f"score={state.player_score}, "
 				f"bank={state.bank_score}, "
-				f"deadlock={node.was_deadlock}, "
-				f"terminal={node.terminal}"
+				f"deadlock={state.was_deadlock}, "
+				f"terminal={state.terminal}"
 			)
 
 		def _print(node: Node, depth: int = 1, prefix: str = "") -> None:

@@ -1,11 +1,11 @@
-"""division_game.models.game_tree.move
+"""division_game.domain.move
 
 This module defines the set of legal moves in the game.
 
 A move represents dividing the current number by one of the allowed
-factors. The enum values are stored as strings so they can be easily
+factors. The enum values are stored as integers so they can be easily
 serialized (e.g., to JSON) and mapped from a numeric factor via
-`Move(str(factor))`.
+`Move(factor)`.
 """
 # AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
