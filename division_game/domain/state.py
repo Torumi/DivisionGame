@@ -36,8 +36,6 @@ class State:
 	number: int
 	player_score: tuple[int, int]
 	bank_score: int
-	was_deadlock: bool
-	terminal: bool
 
 	@classmethod
 	def initial(cls, initial_number: int) -> State:
@@ -60,6 +58,4 @@ class State:
 			number=initial_number,
 			player_score=(0, 0),
 			bank_score=0,
-			was_deadlock=False,
-			terminal=False,
 		)

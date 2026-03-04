@@ -89,7 +89,7 @@ class SearchAlgoBase(ABC):
 			- node.state.player_score[min_player_idx]
 		)
 
-		if node.state.terminal:
+		if node.is_terminal:
 			return float(score_diff * settings.HEURISTIC_WIN_MULTIPLIER)
 
 		return float(
@@ -150,7 +150,7 @@ class MiniMax(SearchAlgoBase):
 		if depth is None:
 			depth = settings.AI_MAX_DEPTH
 
-		if depth <= 0 or node.state.terminal:
+		if depth <= 0 or node.is_terminal:
 			return SearchResult(self.evaluate(node), None, 1)
 
 		if not node.children:
@@ -240,7 +240,7 @@ class AlphaBeta(SearchAlgoBase):
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 
-		if depth <= 0 or node.state.terminal:
+		if depth <= 0 or node.is_terminal:
 			return SearchResult(self.evaluate(node), None, 1)
 
 		if not node.children:

@@ -13,6 +13,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from division_game.domain import GameRules
+
 if TYPE_CHECKING:
 	from division_game.domain import Move, State
 
@@ -38,5 +40,9 @@ class Node:
 	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	state: State
+	is_terminal: bool = False
 	value: float | None = None
 	children: dict[Move, Node] = field(default_factory=dict)
+
+	def __post_init__(self):
+		self.is_terminal = GameRules.is_terminal(self.state)
