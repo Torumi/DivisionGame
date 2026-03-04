@@ -100,7 +100,7 @@ class GameRules:
 			bank_score -= 1
 		else:
 			if number % 2 == 0:
-				player_score[player_idx] -= 1
+				player_score[(player_idx + 1) % 2] += 1
 			else:
 				player_score[player_idx] += 1
 
