@@ -24,6 +24,8 @@ changing the tree-building logic.
 from collections.abc import Callable
 from typing import Literal
 
+from _typeshed import SupportsWrite
+
 from division_game import settings
 from division_game.domain import GameRules, Move, State
 from division_game.models.game_tree.node import Node
@@ -206,7 +208,11 @@ class GameTree:
 			if not child.is_terminal:
 				self.__build_recursive(child, depth + 1, on_node_expand)
 
-	def debug_print_tree(self, max_depth: int | None = None) -> None:
+	def debug_print_tree(
+		self,
+		max_depth: int | None = None,
+		file: SupportsWrite[str] | None = None,
+	) -> None:
 		"""Pretty-print the current tree structure to the terminal for debugging.
 
 		Parameters
@@ -214,6 +220,8 @@ class GameTree:
 		max_depth:
 			Optional maximum depth to print. If `None`, prints the entire
 			currently built subtree from the root.
+		file:
+			Optional file-like object to write to. If `None`, writes to stdout.
 		"""
 
 		# prefix components:
@@ -244,14 +252,24 @@ class GameTree:
 				pointers, contents.items(), strict=False
 			):
 				move_part = f"[{move.name}] " if move is not None else ""
-				print(prefix + pointer + move_part + format_node(child))
+				print(
+					prefix + pointer + move_part + format_node(child),
+					file=file,
+				)
 				if len(child.children) != 0:  # extend the prefix and recurse:
 					extension = branch if pointer == tee else space
 					# i.e. space because last, └── , above so no more |
 					_print(child, depth + 1, prefix=prefix + extension)
 
-		print("\n=== GAME TREE DEBUG PRINT ===")
-		print("Max depth: ", max_depth, "\n")
-		print(format_node(self.root))
+		print("\n=== GAME TREE DEBUG PRINT ===", file=file)
+		print("Max depth: ", max_depth, "\n", file=file)
+		print(format_node(self.root), file=file)
 		_print(self.root)
-		print("=== END TREE ===\n")
+		print("=== END TREE ===\n", file=file)
+
+
+if __name__ == "__main__":
+	with open("test_game_tree.txt", "w", encoding="utf8") as f:
+		GameTree(
+			first_player_idx=0, initial_number=2_342_604
+		).debug_print_tree(file=f)
