@@ -1,4 +1,4 @@
-from division_game.main import main
+from division_game import run
 
 if __name__ == "__main__":
-	main()
+	run()

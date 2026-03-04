@@ -1,4 +1,6 @@
+from datetime import timedelta
 LOGS_DIR = "logs"
+LOGS_LIFETIME = timedelta(days=3)
 
 AI_MAX_DEPTH = 6
 
