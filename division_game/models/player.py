@@ -1,6 +1,6 @@
 from typing import Literal, Optional
 
-from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QObject, pyqtSlot
 from PyQt6.QtWidgets import QPushButton
 
 from division_game.domain import Move
@@ -38,6 +38,7 @@ class HumanPlayer(PlayerBase):
 		for button in self.move_buttons.values():
 			button.clicked.connect(self.on_move_button_clicked)
 
+	@pyqtSlot()
 	def on_move_button_clicked(self) -> None:
 		clicked_button = self.sender()
 		selected_move = None
