@@ -1,19 +1,23 @@
-from typing import Literal
+from typing import Literal, Optional
 
 from PyQt6.QtCore import QObject
 from PyQt6.QtWidgets import QPushButton
 
-from division_game.models.game_tree import Move
+from division_game.domain import Move
+from division_game.models.game_model import GameModel
 
 
 class PlayerBase(QObject):
 	name: str
-	player_id: int
+	player_id: Literal[0, 1]
+	current_player_id: Optional[Literal[0, 1]]
 
-	def __init__(self, name, player_id: Literal[0, 1]):
+	def __init__(self, name, player_id: Literal[0, 1], game_model: GameModel):
 		super().__init__()
 		self.name = name
 		self.player_id = player_id
+		self.game_model = game_model
+		self.current_player_id = None
 
 
 class HumanPlayer(PlayerBase):
@@ -23,10 +27,12 @@ class HumanPlayer(PlayerBase):
 		self,
 		name,
 		player_id: Literal[0, 1],
+		game_model: GameModel,
 		move_buttons: dict[Move, QPushButton],
 	):
-		super().__init__(name, player_id)
+		super().__init__(name, player_id, game_model)
 		self.move_buttons = move_buttons
+		self.bind_signals()
 
 	def bind_signals(self) -> None:
 		for button in self.move_buttons.values():
@@ -46,7 +52,9 @@ class HumanPlayer(PlayerBase):
 		self.make_move(selected_move)
 
 	def make_move(self, move: Move):
-		pass
+		if self.current_player_id != self.player_id:
+			return
+		self.game_model.apply_move(self.player_id, move)
 
 
 class ComputerPlayer(PlayerBase):

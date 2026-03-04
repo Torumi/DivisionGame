@@ -18,6 +18,7 @@ from typing import Literal, overload
 from division_game import settings
 from division_game.domain.move import Move
 from division_game.domain.state import State
+from division_game.libs.logger import logger
 
 
 class GameRules:
@@ -85,14 +86,16 @@ class GameRules:
 			raise ValueError(
 				f"Player index {player_idx} not allowed - use 0 or 1."
 			)
-
 		number = state.number // move.value
 		player_score = list(state.player_score)
 		bank_score = state.bank_score
+		new_state = State(
+			number=number, player_score=player_score, bank_score=bank_score
+		)
+		is_deadlock = GameRules.is_deadlock(new_state)
 
-		was_deadlock = GameRules.is_deadlock(state)
-
-		if was_deadlock:
+		if is_deadlock:
+			logger.info(f"Deadlock detected: {number}")
 			number = int(12 * (round(number / 12) or 1))
 			bank_score -= 1
 		else:
@@ -106,6 +109,7 @@ class GameRules:
 
 		# Terminal rule.
 		if GameRules.is_terminal(number):
+			logger.info(f"Terminal value reached: {number}")
 			player_score[player_idx] += bank_score
 			bank_score = 0
 
@@ -161,4 +165,6 @@ class GameRules:
 	@staticmethod
 	def is_deadlock(state: State) -> bool:
 		"""Check if the provided state is a deadlock."""
-		return len(GameRules.get_possible_moves(state)) == 0
+		return len(
+			GameRules.get_possible_moves(state)
+		) == 0 and not GameRules.is_terminal(state)
