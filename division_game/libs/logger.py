@@ -18,7 +18,7 @@ def create_logger() -> None:
 	logger.add(
 		sys.__stdout__,
 		colorize=True,
-		format="[<green>{time:HH:mm:ss}</green>] <level>{message}</level>",
+		format="[<green>{time:HH:mm:ss}</green>] {module}: <level>{message}</level>",
 		level="INFO",
 	)
 
