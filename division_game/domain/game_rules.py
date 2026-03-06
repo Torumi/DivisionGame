@@ -91,7 +91,7 @@ class GameRules:
 		bank_score = state.bank_score
 
 		was_deadlock = (
-			len(GameRules.get_possible_moves(state)) == 0
+			len(GameRules.get_possible_moves(number)) == 0
 			and number > settings.NUMBER_MIN_VALUE
 		)
 		terminal = False
@@ -125,13 +125,13 @@ class GameRules:
 		)
 
 	@staticmethod
-	def get_possible_moves(state: State) -> list[Move]:
+	def get_possible_moves(state_or_num: State | int) -> list[Move]:
 		"""Return all legal moves available from the provided state.
 
 		Parameters
 		----------
-		state:
-			Current game state.
+		state_or_num:
+			Current game state or number to compute legal moves for.
 
 		Returns
 		-------
@@ -140,11 +140,17 @@ class GameRules:
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-		if state.terminal:
+		number = (
+			state_or_num.number
+			if isinstance(state_or_num, State)
+			else state_or_num
+		)
+
+		if isinstance(state_or_num, State) and state_or_num.terminal:
 			return []
 
 		return [
 			Move(factor)
 			for factor in settings.ALLOWED_FACTORS
-			if state.number % factor == 0
+			if number % factor == 0
 		]
