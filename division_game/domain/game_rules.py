@@ -90,7 +90,10 @@ class GameRules:
 		player_score = list(state.player_score)
 		bank_score = state.bank_score
 
-		was_deadlock = len(GameRules.get_possible_moves(state)) == 0
+		was_deadlock = (
+			len(GameRules.get_possible_moves(state)) == 0
+			and number > settings.NUMBER_MIN_VALUE
+		)
 		terminal = False
 
 		if was_deadlock:
