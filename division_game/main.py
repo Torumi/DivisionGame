@@ -32,6 +32,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 	def __init__(self):
 		QMainWindow.__init__(self)
 		self.setupUi(self)
+		self.stackedWidget.setCurrentIndex(0)
 		self._setup_stylesheet()
 		self.current_player_template = self.current_palyer_label.text()
 		self.game_model = GameModel()
