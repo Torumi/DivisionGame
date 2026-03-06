@@ -21,14 +21,18 @@ changing the tree-building logic.
 """
 # AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-from collections.abc import Callable
-from typing import Literal
+from __future__ import annotations
 
-from _typeshed import SupportsWrite
+from typing import TYPE_CHECKING, Literal
 
 from division_game import settings
 from division_game.domain import GameRules, Move, State
 from division_game.models.game_tree.node import Node
+
+if TYPE_CHECKING:
+	from collections.abc import Callable
+
+	from _typeshed import SupportsWrite
 
 
 class GameTree:
