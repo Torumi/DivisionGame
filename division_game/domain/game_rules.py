@@ -13,7 +13,7 @@ It operates purely on domain objects (`State`, `Move`) and does not reference
 """
 # AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-from typing import Literal, overload
+from typing import Literal
 
 from division_game import settings
 from division_game.domain.move import Move
@@ -76,7 +76,7 @@ class GameRules:
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-		if GameRules.is_terminal(state):
+		if state.terminal:
 			raise RuntimeError("Cannot apply move: state is terminal.")
 
 		if move not in GameRules.get_possible_moves(state):
@@ -89,12 +89,11 @@ class GameRules:
 		number = state.number // move.value
 		player_score = list(state.player_score)
 		bank_score = state.bank_score
-		new_state = State(
-			number=number, player_score=player_score, bank_score=bank_score
-		)
-		is_deadlock = GameRules.is_deadlock(new_state)
 
-		if is_deadlock:
+		was_deadlock = len(GameRules.get_possible_moves(state)) == 0
+		terminal = False
+
+		if was_deadlock:
 			logger.info(f"Deadlock detected: {number}")
 			number = int(12 * (round(number / 12) or 1))
 			bank_score -= 1
@@ -108,15 +107,18 @@ class GameRules:
 				bank_score += 1
 
 		# Terminal rule.
-		if GameRules.is_terminal(number):
+		if number <= settings.NUMBER_MIN_VALUE:
 			logger.info(f"Terminal value reached: {number}")
 			player_score[player_idx] += bank_score
 			bank_score = 0
+			terminal = True
 
 		return State(
 			number=number,
 			player_score=tuple(player_score),
 			bank_score=bank_score,
+			was_deadlock=was_deadlock,
+			terminal=terminal,
 		)
 
 	@staticmethod
@@ -135,7 +137,7 @@ class GameRules:
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-		if GameRules.is_terminal(state):
+		if state.terminal:
 			return []
 
 		return [
@@ -143,28 +145,3 @@ class GameRules:
 			for factor in settings.ALLOWED_FACTORS
 			if state.number % factor == 0
 		]
-
-	@overload
-	@staticmethod
-	def is_terminal(state: State) -> bool: ...
-
-	@overload
-	@staticmethod
-	def is_terminal(number: int) -> bool: ...
-
-	@staticmethod
-	def is_terminal(state_or_number: State | int) -> bool:
-		"""Check if the provided state is terminal."""
-		number = (
-			state_or_number
-			if isinstance(state_or_number, int)
-			else state_or_number.number
-		)
-		return number <= settings.NUMBER_MIN_VALUE
-
-	@staticmethod
-	def is_deadlock(state: State) -> bool:
-		"""Check if the provided state is a deadlock."""
-		return len(
-			GameRules.get_possible_moves(state)
-		) == 0 and not GameRules.is_terminal(state)

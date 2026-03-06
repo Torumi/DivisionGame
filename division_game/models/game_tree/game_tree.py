@@ -181,7 +181,7 @@ class GameTree:
 
 		if (
 			self._max_depth is not None and depth >= self._max_depth
-		) or node.is_terminal:
+		) or node.state.terminal:
 			return
 
 		children = node.children
@@ -205,7 +205,7 @@ class GameTree:
 			node.children = children
 
 		for child in children.values():
-			if not child.is_terminal:
+			if not child.state.terminal:
 				self.__build_recursive(child, depth + 1, on_node_expand)
 
 	def debug_print_tree(
@@ -237,8 +237,8 @@ class GameTree:
 				f"number={state.number}, "
 				f"score={state.player_score}, "
 				f"bank={state.bank_score}, "
-				f"deadlock={GameRules.is_deadlock(state)}, "
-				f"terminal={node.is_terminal}"
+				f"deadlock={state.was_deadlock}, "
+				f"terminal={state.terminal}"
 			)
 
 		def _print(node: Node, depth: int = 1, prefix: str = "") -> None:
