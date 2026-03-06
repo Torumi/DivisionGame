@@ -94,9 +94,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		self.player2_score_label.setText(
 			self.player2_score_label.text().format(self.player_2.name)
 		)
-		self.player1_score_value.setText(str(self.game_model.player1_score))
-		self.player2_score_value.setText(str(self.game_model.player2_score))
-		self.bank_score_value.setText(str(self.game_model.bank_score))
 
 	@pyqtSlot()
 	def on_initial_number_chosen(self):

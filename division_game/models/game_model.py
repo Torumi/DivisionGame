@@ -7,12 +7,8 @@ from division_game.libs.logger import logger
 
 
 class GameModel(QObject):
-	_current_number: Optional[int]
 	_current_player_id: Optional[int]
-	_current_state: State
-	_player1_score: int = 0
-	_player2_score: int = 0
-	_bank_score: int = 0
+	_current_state: Optional[State]
 	current_number_changed = pyqtSignal(int)
 	current_player_id_changed = pyqtSignal(int)
 	player1_score_changed = pyqtSignal(int)
@@ -22,28 +18,32 @@ class GameModel(QObject):
 
 	def __init__(self):
 		super().__init__()
-		self._current_number = None
 		self._current_player_id = None
-		self._player1_score = 0
-		self._player2_score = 0
-		self._bank_score = 0
+		self._current_state = None
 
 	@property
 	def current_number(self) -> int:
-		return self._current_number
+		return self.current_state.number
 
 	@current_number.setter
 	def current_number(self, value: int) -> None:
-		self._current_number = value
-		self.current_number_changed.emit(self._current_number)
+		if self.current_state is not None:
+			raise ValueError(
+				"This setter can only be called if not initial state was set."
+			)
+		self.current_state = State.initial(value)
 
 	@property
-	def current_state(self) -> State:
-		return State(
-			self.current_number,
-			(self.player1_score, self.player2_score),
-			self.bank_score,
-		)
+	def current_state(self) -> Optional[State]:
+		return self._current_state
+
+	@current_state.setter
+	def current_state(self, value: State) -> None:
+		self._current_state = value
+		self.current_number_changed.emit(self._current_state.number)
+		self.player1_score_changed.emit(self._current_state.player_score[0])
+		self.player2_score_changed.emit(self._current_state.player_score[1])
+		self.bank_score_changed.emit(self._current_state.bank_score)
 
 	@property
 	def current_player_id(self) -> int:
@@ -56,46 +56,26 @@ class GameModel(QObject):
 
 	@property
 	def player1_score(self) -> int:
-		return self._player1_score
-
-	@player1_score.setter
-	def player1_score(self, value: int) -> None:
-		self._player1_score = value
-		logger.info(f"Set Player 1 score: {self._player1_score}")
-
-		self.player1_score_changed.emit(self._player1_score)
+		return self.current_state.player_score[0]
 
 	@property
 	def player2_score(self) -> int:
-		return self._player2_score
-
-	@player2_score.setter
-	def player2_score(self, value: int) -> None:
-		self._player2_score = value
-		logger.info(f"Set Player 2 score: {self._player2_score}")
-		self.player2_score_changed.emit(self._player2_score)
+		return self.current_state.player_score[1]
 
 	@property
 	def bank_score(self) -> int:
-		return self._bank_score
-
-	@bank_score.setter
-	def bank_score(self, value: int) -> None:
-		self._bank_score = value
-		logger.info(f"Set Bank score: {self._bank_score}")
-
-		self.bank_score_changed.emit(self._bank_score)
+		return self.current_state.bank_score
 
 	def apply_move(self, player_id: Literal[0, 1], move: Move) -> None:
+		if self._current_state is None:
+			raise ValueError("Game Model has not initial state yet.")
 		logger.info(f"Applying move: {move} for player {player_id}")
 		logger.info(f"Current state: {self.current_state}")
 		new_state = GameRules.apply_move(self.current_state, move, player_id)
 		logger.info(f"New state: {new_state}")
-		self.current_number = new_state.number
-		self.player1_score, self.player2_score = new_state.player_score
-		self.bank_score = new_state.bank_score
+		self.current_state = new_state
 		self.current_player_id = self.next_player_id
-		if GameRules.is_terminal(new_state):
+		if new_state.terminal:
 			self.stop_game()
 
 	def stop_game(self) -> None:
