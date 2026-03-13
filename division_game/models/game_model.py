@@ -1,0 +1,105 @@
+from typing import Literal, Optional
+
+from PyQt6.QtCore import QObject, pyqtSignal
+
+from division_game.domain import GameRules, Move, State
+from division_game.libs.logger import logger
+
+
+class GameModel(QObject):
+	_current_player_id: Optional[int]
+	_current_state: Optional[State]
+	current_number_changed = pyqtSignal(int)
+	current_player_id_changed = pyqtSignal(int)
+	player1_score_changed = pyqtSignal(int)
+	player2_score_changed = pyqtSignal(int)
+	bank_score_changed = pyqtSignal(int)
+	game_winner_reached = pyqtSignal(int)
+
+	def __init__(self):
+		super().__init__()
+		self._current_player_id = None
+		self._current_state = None
+
+	@property
+	def current_number(self) -> int:
+		return self.current_state.number
+
+	@current_number.setter
+	def current_number(self, value: int) -> None:
+		if self.current_state is not None:
+			raise ValueError(
+				"This setter can only be called if not initial state was set."
+			)
+		self.current_state = State.initial(value)
+
+	@property
+	def current_state(self) -> Optional[State]:
+		return self._current_state
+
+	@current_state.setter
+	def current_state(self, value: State) -> None:
+		self._current_state = value
+		self.current_number_changed.emit(self._current_state.number)
+		self.player1_score_changed.emit(self._current_state.player_score[0])
+		self.player2_score_changed.emit(self._current_state.player_score[1])
+		self.bank_score_changed.emit(self._current_state.bank_score)
+
+	@property
+	def current_player_id(self) -> int:
+		return self._current_player_id
+
+	@current_player_id.setter
+	def current_player_id(self, value: int) -> None:
+		self._current_player_id = value
+		self.current_player_id_changed.emit(self._current_player_id)
+
+	@property
+	def player1_score(self) -> int:
+		return self.current_state.player_score[0]
+
+	@property
+	def player2_score(self) -> int:
+		return self.current_state.player_score[1]
+
+	@property
+	def bank_score(self) -> int:
+		return self.current_state.bank_score
+
+	def apply_move(self, player_id: Literal[0, 1], move: Move) -> None:
+		if self._current_state is None:
+			raise ValueError("Game Model has not initial state yet.")
+		logger.info(f"Applying move: {move} for player {player_id}")
+		logger.info(f"Current state: {self.current_state}")
+		new_state = GameRules.apply_move(self.current_state, move, player_id)
+		logger.info(f"New state: {new_state}")
+		self.current_state = new_state
+		self.current_player_id = self.next_player_id
+		if new_state.terminal:
+			self.stop_game()
+
+	def stop_game(self) -> None:
+		logger.info("Game stopped")
+		logger.info(f"Final state: {self.current_state}")
+		if self.player1_score > self.player2_score:
+			logger.info("Player 1 won!")
+			self.game_winner_reached.emit(0)
+		elif self.player2_score > self.player1_score:
+			logger.info("Player 2 won!")
+			self.game_winner_reached.emit(1)
+		else:
+			logger.info("Draw!")
+			self.game_winner_reached.emit(2)
+
+	@property
+	def next_player_id(self) -> int:
+		return (self.current_player_id + 1) % 2
+
+	@property
+	def is_ready(self) -> bool:
+		return all(
+			(
+				self.current_number is not None,
+				self.current_player_id is not None,
+			)
+		)

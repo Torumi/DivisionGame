@@ -18,6 +18,7 @@ from typing import Literal
 from division_game import settings
 from division_game.domain.move import Move
 from division_game.domain.state import State
+from division_game.libs.logger import logger
 
 
 class GameRules:
@@ -85,20 +86,23 @@ class GameRules:
 			raise ValueError(
 				f"Player index {player_idx} not allowed - use 0 or 1."
 			)
-
 		number = state.number // move.value
 		player_score = list(state.player_score)
 		bank_score = state.bank_score
 
-		was_deadlock = len(GameRules.get_possible_moves(state)) == 0
+		was_deadlock = (
+			len(GameRules.get_possible_moves(number)) == 0
+			and number > settings.NUMBER_MIN_VALUE
+		)
 		terminal = False
 
 		if was_deadlock:
+			logger.info(f"Deadlock detected: {number}")
 			number = int(12 * (round(number / 12) or 1))
 			bank_score -= 1
 		else:
 			if number % 2 == 0:
-				player_score[player_idx] -= 1
+				player_score[(player_idx + 1) % 2] += 1
 			else:
 				player_score[player_idx] += 1
 
@@ -107,6 +111,7 @@ class GameRules:
 
 		# Terminal rule.
 		if number <= settings.NUMBER_MIN_VALUE:
+			logger.info(f"Terminal value reached: {number}")
 			player_score[player_idx] += bank_score
 			bank_score = 0
 			terminal = True
@@ -120,13 +125,13 @@ class GameRules:
 		)
 
 	@staticmethod
-	def get_possible_moves(state: State) -> list[Move]:
+	def get_possible_moves(state_or_num: State | int) -> list[Move]:
 		"""Return all legal moves available from the provided state.
 
 		Parameters
 		----------
-		state:
-			Current game state.
+		state_or_num:
+			Current game state or number to compute legal moves for.
 
 		Returns
 		-------
@@ -135,11 +140,17 @@ class GameRules:
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-		if state.terminal:
+		number = (
+			state_or_num.number
+			if isinstance(state_or_num, State)
+			else state_or_num
+		)
+
+		if isinstance(state_or_num, State) and state_or_num.terminal:
 			return []
 
 		return [
 			Move(factor)
 			for factor in settings.ALLOWED_FACTORS
-			if state.number % factor == 0
+			if number % factor == 0
 		]

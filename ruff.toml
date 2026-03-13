@@ -12,7 +12,7 @@ indent-width = 4
 quote-style = "double"
 indent-style = "tab"
 skip-magic-trailing-comma = false
-line-ending = "lf"
+line-ending = "auto"
 
 [lint]
 select = [
@@ -31,7 +31,7 @@ select = [
     "ISC",
     "NPY",
     "UP006",
-    "TC"
+    "TC",
 ]
 ignore = [
     "E501",
@@ -39,6 +39,7 @@ ignore = [
     "TC007",
     "TC010",
     "W191",
+    "UP045"
 ]
 unfixable = [
     "ISC004"

@@ -1,6 +1,4 @@
-import sys
-
-from division_game.libs.logging import logger
+from division_game.libs.logger import logger
 
 
 class StdLogger:
@@ -12,4 +10,4 @@ class StdLogger:
 			logger.opt(depth=1).log(self.level, stripped_msg)
 
 	def flush(self):
-		sys.__stdout__.flush()
+		pass
