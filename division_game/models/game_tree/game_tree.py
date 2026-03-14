@@ -99,6 +99,46 @@ class GameTree:
 
 		self._build_tree(on_node_expand)
 
+	@classmethod
+	def from_state(
+		cls,
+		first_player_idx: Literal[0, 1],
+		state: State,
+		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
+		| None = None,
+	) -> GameTree:
+		"""Build a complete game tree from a given state.
+
+		Constructs a GameTree by expanding nodes up to settings.AI_MAX_DEPTH,
+		starting from the provided state as the root.
+
+		Args:
+			first_player_idx: Index of the player who moves first (0 or 1).
+			state: The game state to use as the root of the tree.
+			on_node_expand: Optional callback invoked each time a node is created,
+				receiving the node, the current player's index, and the current
+				depth. Useful for progress tracking or visualization.
+
+		Returns:
+			A fully built GameTree rooted at the given state.
+
+		Raises:
+			ValueError: If first_player_idx is not 0 or 1.
+		"""
+		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
+		if first_player_idx not in (0, 1):
+			raise ValueError(
+				f"Player index {first_player_idx} not allowed - use 0 or 1."
+			)
+		self = cls.__new__(cls)
+		self.first_player_idx = first_player_idx
+		self._max_depth = settings.AI_MAX_DEPTH
+		self.root = Node(state=state)
+		if on_node_expand is not None:
+			on_node_expand(self.root, self.first_player_idx, 0)
+		self._build_tree(on_node_expand)
+		return self
+
 	def apply_move(
 		self,
 		move: Move,
