@@ -71,6 +71,7 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 			str(state.bank_score)
 		)
 		self.resize(self.sizeHint())
+		self.game_log_table.scrollToBottom()
 
 	def sizeHint(self) -> QSize:
 		width = (
@@ -91,7 +92,8 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		height += self.game_log_label.sizeHint().height()
 		height += 50
 		height += self.game_log_table.horizontalHeader().height()
-		width += 5
+		height = min(400, height)
+		width += 35
 		return QSize(width, height)
 
 	def showEvent(self, a0):
