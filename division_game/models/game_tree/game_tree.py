@@ -93,17 +93,15 @@ class GameTree:
 		self.first_player_idx = first_player_idx
 		self._max_depth = settings.AI_MAX_DEPTH
 		self.root = Node(state=State.initial(initial_number))
+		self.on_node_expand = on_node_expand
+		if self.on_node_expand is not None:
+			self.on_node_expand(self.root, self.first_player_idx, 0)
 
-		if on_node_expand is not None:
-			on_node_expand(self.root, self.first_player_idx, 0)
-
-		self._build_tree(on_node_expand)
+		self._build_tree(self.on_node_expand)
 
 	def apply_move(
 		self,
 		move: Move,
-		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
-		| None = None,
 	) -> None:
 		"""Re-root the tree at the child produced by `move` and expand again.
 
@@ -115,11 +113,6 @@ class GameTree:
 		----------
 		move:
 			The move taken from the current root.
-
-		on_node_expand:
-			Optional callback with the same semantics as in `__init__`.
-			When provided, it will be invoked for nodes created while expanding
-			the new root's subtree.
 
 		Raises
 		------
@@ -138,7 +131,7 @@ class GameTree:
 		self.root = self.root.children[move]
 		self.first_player_idx ^= 1
 
-		self._build_tree(on_node_expand)
+		self._build_tree(self.on_node_expand)
 
 	def _build_tree(
 		self,

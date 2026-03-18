@@ -18,7 +18,6 @@ from typing import Literal
 from division_game import settings
 from division_game.domain.move import Move
 from division_game.domain.state import State
-from division_game.libs.logger import logger
 
 
 class GameRules:
@@ -97,7 +96,6 @@ class GameRules:
 		terminal = False
 
 		if was_deadlock:
-			logger.info(f"Deadlock detected: {number}")
 			number = int(12 * (round(number / 12) or 1))
 			bank_score -= 1
 		else:
@@ -111,7 +109,6 @@ class GameRules:
 
 		# Terminal rule.
 		if number <= settings.NUMBER_MIN_VALUE:
-			logger.info(f"Terminal value reached: {number}")
 			player_score[player_idx] += bank_score
 			bank_score = 0
 			terminal = True

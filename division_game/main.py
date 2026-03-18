@@ -19,7 +19,7 @@ from division_game.libs.utils import (
 	str_to_num,
 )
 from division_game.models.game_model import GameModel
-from division_game.models.player import HumanPlayer, PlayerBase
+from division_game.models.player import ComputerPlayer, HumanPlayer, PlayerBase
 from division_game.settings import STYLESHEET_PATH
 
 
@@ -43,10 +43,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		}
 
 		self.player_1 = HumanPlayer(
-			"Human Player 1", 0, self.game_model, self.buttons_map
+			"Human Player", 0, self.game_model, self.buttons_map
 		)
-		self.player_2 = HumanPlayer(
-			"Human Player 2", 1, self.game_model, self.buttons_map
+		self.player_2 = ComputerPlayer(
+			"AI Player", 1, self.game_model, "alpha_beta"
 		)
 		self.players_map: dict[int, PlayerBase] = {
 			self.player_1.player_id: self.player_1,
