@@ -6,6 +6,7 @@ from PyQt6.QtWidgets import QPushButton
 from division_game.ai.ai import AlphaBeta, MiniMax, SearchAlgoBase
 from division_game.domain import Move
 from division_game.models.game_model import GameModel
+from division_game.settings import AI_PLAYER_MOVE_DELAY_MS
 
 
 class PlayerBase(QObject):
@@ -136,7 +137,7 @@ class ComputerPlayer(PlayerBase):
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		if current_id != self.player_id:
 			return
-		QTimer.singleShot(2000, self.make_automove)
+		QTimer.singleShot(AI_PLAYER_MOVE_DELAY_MS, self.make_automove)
 
 	def make_automove(self) -> None:
 		"""Compute and apply the best move for the current game state.
