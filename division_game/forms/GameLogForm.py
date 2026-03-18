@@ -12,7 +12,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 class Ui_GameLogForm(object):
     def setupUi(self, GameLogForm):
         GameLogForm.setObjectName("GameLogForm")
-        GameLogForm.resize(706, 462)
+        GameLogForm.resize(823, 462)
         self.horizontalLayout = QtWidgets.QHBoxLayout(GameLogForm)
         self.horizontalLayout.setContentsMargins(0, 0, 0, 0)
         self.horizontalLayout.setObjectName("horizontalLayout")
@@ -66,6 +66,8 @@ class Ui_GameLogForm(object):
         self.game_log_table.setHorizontalHeaderItem(5, item)
         item = QtWidgets.QTableWidgetItem()
         self.game_log_table.setHorizontalHeaderItem(6, item)
+        self.game_log_table.horizontalHeader().setCascadingSectionResizes(False)
+        self.game_log_table.horizontalHeader().setDefaultSectionSize(108)
         self.game_log_table.horizontalHeader().setHighlightSections(False)
         self.verticalLayout_4.addWidget(self.game_log_table)
         self.horizontalLayout.addWidget(self.frame_4)
