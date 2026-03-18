@@ -1,5 +1,3 @@
-import typing
-
 from PyQt6.QtCore import QSize
 from PyQt6.QtWidgets import QTableWidgetItem, QWidget
 
@@ -74,7 +72,6 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		)
 		self.resize(self.sizeHint())
 
-	@typing.override
 	def sizeHint(self) -> QSize:
 		width = (
 			self.verticalLayout_4.contentsMargins().left()
@@ -97,7 +94,6 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		width += 5
 		return QSize(width, height)
 
-	@typing.override
 	def showEvent(self, a0):
 		self.resize(self.sizeHint())
 		super().showEvent(a0)

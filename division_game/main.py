@@ -1,6 +1,5 @@
 import os
 import sys
-import typing
 from typing import Optional
 
 from PyQt6.QtCore import (
@@ -192,7 +191,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		with open(STYLESHEET_PATH) as f:
 			self.setStyleSheet(f.read())
 
-	@typing.override
 	def closeEvent(self, a0):
 		self.game_log_widget.close()
 		super().closeEvent(a0)
