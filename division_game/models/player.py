@@ -6,7 +6,6 @@ from PyQt6.QtWidgets import QPushButton
 from division_game.ai.ai import AlphaBeta, MiniMax, SearchAlgoBase
 from division_game.domain import Move
 from division_game.models.game_model import GameModel
-from division_game.models.game_tree import GameTree
 
 
 class PlayerBase(QObject):
@@ -137,7 +136,7 @@ class ComputerPlayer(PlayerBase):
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		if current_id != self.player_id:
 			return
-		QTimer.singleShot(0, self.make_automove)
+		QTimer.singleShot(2000, self.make_automove)
 
 	def make_automove(self) -> None:
 		"""Compute and apply the best move for the current game state.
@@ -149,17 +148,15 @@ class ComputerPlayer(PlayerBase):
 		- The search returns no valid move.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
-		if self.current_player_id != self.player_id:
-			return
+		# if self.current_player_id != self.player_id:
+		# 	return
 		if (
 			self.game_model.current_state is None
 			or self.game_model.current_state.terminal
 		):
 			return
-		tree = GameTree.from_state(
-			self.game_model.current_player_id,
-			self.game_model.current_state,
+		result = self._search.compute(
+			self.game_model.game_tree.root, is_maximizing=True
 		)
-		result = self._search.compute(tree.root, is_maximizing=True)
 		if result.move is not None:
 			self.game_model.apply_move(self.player_id, result.move)

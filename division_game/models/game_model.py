@@ -4,11 +4,13 @@ from PyQt6.QtCore import QObject, pyqtSignal
 
 from division_game.domain import GameRules, Move, State
 from division_game.libs.logger import logger
+from division_game.models.game_tree import GameTree
 
 
 class GameModel(QObject):
 	_current_player_id: Optional[int]
 	_current_state: Optional[State]
+	game_tree: Optional[GameTree]
 	current_number_changed = pyqtSignal(int)
 	current_player_id_changed = pyqtSignal(int)
 	player1_score_changed = pyqtSignal(int)
@@ -20,6 +22,7 @@ class GameModel(QObject):
 		super().__init__()
 		self._current_player_id = None
 		self._current_state = None
+		self.game_tree = None
 
 	@property
 	def current_number(self) -> int:
@@ -51,6 +54,10 @@ class GameModel(QObject):
 
 	@current_player_id.setter
 	def current_player_id(self, value: int) -> None:
+		if self.current_player_id is None:
+			self.game_tree = GameTree(
+				initial_number=self.current_number, first_player_idx=value
+			)
 		self._current_player_id = value
 		self.current_player_id_changed.emit(self._current_player_id)
 
@@ -73,6 +80,13 @@ class GameModel(QObject):
 		logger.info(f"Current state: {self.current_state}")
 		new_state = GameRules.apply_move(self.current_state, move, player_id)
 		logger.info(f"New state: {new_state}")
+		if new_state.was_deadlock:
+			logger.info(
+				f"Deadlock detected: {self.current_state.number // move.value}"
+			)
+		if new_state.terminal:
+			logger.info(f"Terminal value reached: {new_state.number}")
+		self.game_tree.apply_move(move)
 		self.current_state = new_state
 		self.current_player_id = self.next_player_id
 		if new_state.terminal:
