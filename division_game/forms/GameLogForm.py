@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'division_game\form_sources\GameLogForm.ui'
+# Form implementation generated from reading ui file 'division_game/form_sources/GameLogForm.ui'
 #
 # Created by: PyQt6 UI code generator 6.4.0
 #

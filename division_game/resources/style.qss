@@ -1,3 +1,38 @@
-/*QWidget {*/
-/*    border: 1px solid red;*/
-/*}*/
+QMainWindow {
+    background-color: #eee;
+}
+
+QLabel {
+    color: #333;
+}
+
+QFrame {
+    border: none;
+}
+
+QPushButton {
+    background-color: #653;
+    border-radius: 10px;
+    height: 35px;
+}
+
+QComboBox {
+    /* background-color: #653; */
+    height: 30px;
+    color: #333;
+}
+
+QPushButton#game_log_button,
+QPushButton#restart_button {
+    width: 150px;
+}
+
+QLabel#game_name {
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+QPushButton.factor_button {
+    border-radius: 25px;
+    background-color: #653;
+}

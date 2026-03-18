@@ -21,6 +21,7 @@ from division_game.libs.utils import (
 from division_game.models.game_model import GameModel
 from division_game.models.player import ComputerPlayer, HumanPlayer, PlayerBase
 from division_game.settings import STYLESHEET_PATH
+from division_game.ui.effects.button_animations import ButtonAnimations
 from division_game.widgets.game_log_widget import GameLogWidget
 
 
@@ -55,6 +56,31 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 			self.player_1.player_id: self.player_1,
 			self.player_2.player_id: self.player_2,
 		}
+
+		self.buttons = [
+			self.continue_button,
+			self.player1_button,
+			self.player2_button,
+			self.game_log_button,
+			self.restart_button,
+			self.divide_2_button,
+			self.divide_3_button,
+			self.divide_4_button,
+		]
+
+		for button in self.buttons:
+			ButtonAnimations.press_scale(
+				button,
+				ratio=(0.95, 0.95),
+				duration_msecs=300,
+			)
+
+			ButtonAnimations.hover_opacity(
+				button, target_opacity=0.8, duration_msecs=300
+			)
+
+			button.setCursor(Qt.CursorShape.PointingHandCursor)
+
 		self.bind_signals()
 		self.init_ui_fields()
 
@@ -202,6 +228,7 @@ def main() -> None:
 		f"Python: {sys.version}, PyQt6: {PYQT_VERSION_STR}, Qt6: {QT_VERSION_STR}"
 	)
 	app = QApplication(sys.argv)
+
 	window = MainWindow()
 	window.show()
 	sys.exit(app.exec())

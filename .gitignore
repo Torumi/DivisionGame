@@ -17,3 +17,5 @@ wheels/
 
 logs
 .ruff_cache
+
+generateui.sh
