@@ -1,5 +1,6 @@
 import os
 import sys
+import typing
 from typing import Optional
 
 from PyQt6.QtCore import (
@@ -10,7 +11,7 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtWidgets import QApplication, QMainWindow
 
-from division_game.domain import GameRules, Move
+from division_game.domain import GameRules, Move, State
 from division_game.forms.MainWindowForm import Ui_MainWindow
 from division_game.libs.logger import logger
 from division_game.libs.utils import (
@@ -21,6 +22,7 @@ from division_game.libs.utils import (
 from division_game.models.game_model import GameModel
 from division_game.models.player import ComputerPlayer, HumanPlayer, PlayerBase
 from division_game.settings import STYLESHEET_PATH
+from division_game.widgets.game_log_widget import GameLogWidget
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
@@ -36,6 +38,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		self._setup_stylesheet()
 		self.current_player_template = self.current_palyer_label.text()
 		self.game_model = GameModel()
+		self.game_log_widget = GameLogWidget()
+		# self.game_log_widget.show()
 		self.buttons_map = {
 			Move.DIVIDE_BY_2: self.divide_2_button,
 			Move.DIVIDE_BY_3: self.divide_3_button,
@@ -78,6 +82,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		self.game_model.game_winner_reached.connect(
 			self.on_game_winner_reached
 		)
+		self.game_log_button.clicked.connect(self.game_log_widget.show)
+		self.game_model.move_applied.connect(self.update_game_log)
 
 	def init_ui_fields(self):
 		self.winner_label.hide()
@@ -95,6 +101,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		self.player2_score_label.setText(
 			self.player2_score_label.text().format(self.player_2.name)
 		)
+		self.game_log_widget.set_player1_name(self.player_1.name)
+		self.game_log_widget.set_player2_name(self.player_2.name)
 
 	@pyqtSlot()
 	def on_initial_number_chosen(self):
@@ -118,6 +126,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		self.game_model.current_player_id = player_index
 		self.stackedWidget.setCurrentIndex(
 			self.stackedWidget.indexOf(self.main_game_page)
+		)
+		self.game_log_widget.add_log_entry(
+			self.game_model.current_state, "-", "-"
 		)
 
 	@pyqtSlot(int)
@@ -172,9 +183,19 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		for button in self.buttons_map.values():
 			button.setEnabled(False)
 
+	@pyqtSlot(State, Move, int)
+	def update_game_log(self, state: State, move: Move, player_id: int):
+		player_name = self.players_map[player_id].name
+		self.game_log_widget.add_log_entry(state, move.name, player_name)
+
 	def _setup_stylesheet(self):
 		with open(STYLESHEET_PATH) as f:
 			self.setStyleSheet(f.read())
+
+	@typing.override
+	def closeEvent(self, a0):
+		self.game_log_widget.close()
+		super().closeEvent(a0)
 
 
 def main() -> None:

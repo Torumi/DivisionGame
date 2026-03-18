@@ -17,6 +17,7 @@ class GameModel(QObject):
 	player2_score_changed = pyqtSignal(int)
 	bank_score_changed = pyqtSignal(int)
 	game_winner_reached = pyqtSignal(int)
+	move_applied = pyqtSignal(State, Move, int)
 
 	def __init__(self):
 		super().__init__()
@@ -80,6 +81,7 @@ class GameModel(QObject):
 		logger.info(f"Current state: {self.current_state}")
 		new_state = GameRules.apply_move(self.current_state, move, player_id)
 		logger.info(f"New state: {new_state}")
+		self.move_applied.emit(new_state, move, player_id)
 		if new_state.was_deadlock:
 			logger.info(
 				f"Deadlock detected: {self.current_state.number // move.value}"
