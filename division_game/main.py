@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import QApplication, QMainWindow
 from division_game.domain import GameRules, Move, State
 from division_game.forms.MainWindowForm import Ui_MainWindow
 from division_game.libs.logger import logger
+from division_game.libs.time_storage import TimeStorage
 from division_game.libs.utils import (
 	format_number,
 	get_initial_number_choice,
@@ -179,7 +180,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 			self.stackedWidget.indexOf(self.main_game_page)
 		)
 		self.game_log_widget.add_log_entry(
-			self.game_model.current_state, "-", "-"
+			self.game_model.current_state,
+			"-",
+			"-",
+			self.player_2.nodes_evaluated,
+			TimeStorage().avg_time,
 		)
 
 	@pyqtSlot()
@@ -252,7 +257,14 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 	@pyqtSlot(State, Move, int)
 	def update_game_log(self, state: State, move: Move, player_id: int):
 		player_name = self.players_map[player_id].name
-		self.game_log_widget.add_log_entry(state, move.name, player_name)
+		nodes_evaluated = self.player_2.nodes_evaluated
+		self.game_log_widget.add_log_entry(
+			state,
+			move.name,
+			player_name,
+			nodes_evaluated,
+			TimeStorage().avg_time,
+		)
 
 	@pyqtSlot(State, Move, int)
 	def update_deadlock_label(self, state: State, move: Move, player_id: int):
@@ -269,6 +281,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 		self.game_model.reset()
 		self.game_log_widget.reset()
+		TimeStorage().reset()
 		self.init_ui_fields()
 
 		logger.info("Application state returned to initial screen")

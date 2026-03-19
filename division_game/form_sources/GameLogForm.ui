@@ -157,6 +157,16 @@
           <string>Bank score</string>
          </property>
         </column>
+        <column>
+         <property name="text">
+          <string>Nodes evaluated</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
+          <string>Avg compute time</string>
+         </property>
+        </column>
        </widget>
       </item>
      </layout>

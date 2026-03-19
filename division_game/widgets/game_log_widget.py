@@ -14,6 +14,8 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 	PLAYER1_SCORE_COL = 4
 	PLAYER2_SCORE_COL = 5
 	BANK_SCORE_COL = 6
+	NODES_EVAL_COL = 7
+	AVG_COMPUTE_TIME_COL = 8
 
 	def __init__(self, parent=None):
 		super().__init__(parent)
@@ -46,7 +48,14 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		).setText(self.player_2_score_template.format(name))
 		self.game_log_table.resizeColumnToContents(self.PLAYER2_SCORE_COL)
 
-	def add_log_entry(self, state: State, move: str, player: str):
+	def add_log_entry(
+		self,
+		state: State,
+		move: str,
+		player: str,
+		nodes_evaluated: int,
+		avg_compute_time: float,
+	):
 		row_index = self.game_log_table.rowCount()
 		self.game_log_table.insertRow(row_index)
 		for i in range(self.game_log_table.columnCount()):
@@ -70,6 +79,12 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		)
 		self.game_log_table.item(row_index, self.BANK_SCORE_COL).setText(
 			str(state.bank_score)
+		)
+		self.game_log_table.item(row_index, self.NODES_EVAL_COL).setText(
+			format_number(nodes_evaluated)
+		)
+		self.game_log_table.item(row_index, self.AVG_COMPUTE_TIME_COL).setText(
+			f"{avg_compute_time:.3f} ms"
 		)
 		self.resize(self.sizeHint())
 		self.game_log_table.scrollToBottom()
