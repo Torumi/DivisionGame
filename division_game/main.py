@@ -35,10 +35,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		self.setupUi(self)
 		self.stackedWidget.setCurrentIndex(0)
 		self._setup_stylesheet()
-		self.current_player_template = self.current_palyer_label.text()
+
+		self.current_player_template = self.current_player_label.text()
+		self.player1_score_label_template = self.player1_score_label.text()
+		self.player2_score_label_template = self.player2_score_label.text()
+		self.deadlock_resolved_label_template = (
+			self.deadlock_resolved_label.text()
+		)
+
+		self.current_number_value_placeholder = (
+			self.current_number_value.text()
+		)
+		self.player1_score_value_placeholder = self.player1_score_value.text()
+		self.player2_score_value_placeholder = self.player2_score_value.text()
+		self.bank_score_value_placeholder = self.bank_score_value.text()
+
 		self.game_model = GameModel()
 		self.game_log_widget = GameLogWidget()
 		# self.game_log_widget.show()
+
 		self.buttons_map = {
 			Move.DIVIDE_BY_2: self.divide_2_button,
 			Move.DIVIDE_BY_3: self.divide_3_button,
@@ -83,25 +98,55 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		)
 		self.game_log_button.clicked.connect(self.game_log_widget.show)
 		self.game_model.move_applied.connect(self.update_game_log)
+		self.game_model.move_applied.connect(self.update_deadlock_label)
+		self.restart_button.clicked.connect(self.restart)
 
 	def init_ui_fields(self):
 		self.winner_label.hide()
+		self.winner_label.clear()
+		self.current_player_label.setText(self.current_player_template)
+		self.current_player_label.show()
+		self.deadlock_resolved_label.setText("")
+
+		self.current_number_value.setText(
+			self.current_number_value_placeholder
+		)
+		self.player1_score_value.setText(self.player1_score_value_placeholder)
+		self.player2_score_value.setText(self.player2_score_value_placeholder)
+		self.bank_score_value.setText(self.bank_score_value_placeholder)
+
+		for button in self.buttons_map.values():
+			button.setEnabled(False)
+
+		self.player_1.current_player_id = None
+		self.player_2.current_player_id = None
+
 		choices = [format_number(i) for i in get_initial_number_choice()]
 		logger.info(f"Initial number choices: {choices}")
+
+		self.starting_number_combo.clear()
 		self.starting_number_combo.addItems(choices)
+		self.starting_number_combo.setCurrentIndex(0)
+
 		logger.info(
 			f"Set player names: {self.player_1.name}; {self.player_2.name}"
 		)
 		self.player1_button.setText(self.player_1.name)
 		self.player2_button.setText(self.player_2.name)
+
 		self.player1_score_label.setText(
-			self.player1_score_label.text().format(self.player_1.name)
+			self.player1_score_label_template.format(self.player_1.name)
 		)
 		self.player2_score_label.setText(
-			self.player2_score_label.text().format(self.player_2.name)
+			self.player2_score_label_template.format(self.player_2.name)
 		)
+
 		self.game_log_widget.set_player1_name(self.player_1.name)
 		self.game_log_widget.set_player2_name(self.player_2.name)
+
+		self.stackedWidget.setCurrentIndex(
+			self.stackedWidget.indexOf(self.number_choice_page)
+		)
 
 	@pyqtSlot()
 	def on_initial_number_chosen(self):
@@ -137,7 +182,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 	@pyqtSlot(int)
 	def on_current_player_changed(self, player_id: int):
 		current_player = self.players_map[player_id]
-		self.current_palyer_label.setText(
+		self.current_player_label.setText(
 			self.current_player_template.format(current_player.name)
 		)
 		is_human_player = isinstance(current_player, HumanPlayer)
@@ -177,7 +222,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		else:
 			text = '<div style="color:red">Draw!</div>'
 		self.winner_label.setText(text)
-		self.current_palyer_label.hide()
+		self.current_player_label.hide()
 		self.winner_label.show()
 		for button in self.buttons_map.values():
 			button.setEnabled(False)
@@ -186,6 +231,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 	def update_game_log(self, state: State, move: Move, player_id: int):
 		player_name = self.players_map[player_id].name
 		self.game_log_widget.add_log_entry(state, move.name, player_name)
+
+	@pyqtSlot(State, Move, int)
+	def update_deadlock_label(self, state: State, move: Move, player_id: int):
+		if state.was_deadlock:
+			self.deadlock_resolved_label.setText(
+				self.deadlock_resolved_label_template
+			)
+		else:
+			self.deadlock_resolved_label.setText("")
+
+	@pyqtSlot()
+	def restart(self):
+		logger.info("Restart requested by user")
+
+		self.game_model.reset()
+		self.game_log_widget.reset()
+		self.init_ui_fields()
+
+		logger.info("Application state returned to initial screen")
 
 	def _setup_stylesheet(self):
 		with open(STYLESHEET_PATH) as f:

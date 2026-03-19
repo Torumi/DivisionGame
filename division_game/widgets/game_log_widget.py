@@ -32,6 +32,7 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 	def reset(self):
 		self.game_log_table.clearContents()
 		self.game_log_table.setRowCount(0)
+		self.game_log_table.scrollToTop()
 
 	def set_player1_name(self, name: str):
 		self.game_log_table.horizontalHeaderItem(

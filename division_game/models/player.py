@@ -137,9 +137,13 @@ class ComputerPlayer(PlayerBase):
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		if current_id != self.player_id:
 			return
-		QTimer.singleShot(AI_PLAYER_MOVE_DELAY_MS, self.make_automove)
+		expected_session_id = self.game_model.session_id
+		QTimer.singleShot(
+			AI_PLAYER_MOVE_DELAY_MS,
+			lambda: self.make_automove(expected_session_id),
+		)
 
-	def make_automove(self) -> None:
+	def make_automove(self, expected_session_id: int | None = None) -> None:
 		"""Compute and apply the best move for the current game state.
 
 		Builds a game tree from the current state, runs the search algorithm,
@@ -149,13 +153,22 @@ class ComputerPlayer(PlayerBase):
 		- The search returns no valid move.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
-		# if self.current_player_id != self.player_id:
-		# 	return
+		if (
+			expected_session_id is not None
+			and expected_session_id != self.game_model.session_id
+		):
+			return
+
+		if self.game_model.current_player_id != self.player_id:
+			return
+
 		if (
 			self.game_model.current_state is None
 			or self.game_model.current_state.terminal
+			or self.game_model.game_tree is None
 		):
 			return
+
 		result = self._search.compute(
 			self.game_model.game_tree.root, is_maximizing=True
 		)
