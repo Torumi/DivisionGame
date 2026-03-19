@@ -3,6 +3,7 @@ from PyQt6.QtWidgets import QTableWidgetItem, QWidget
 
 from division_game.domain import State
 from division_game.forms.GameLogForm import Ui_GameLogForm
+from division_game.libs.logger import logger
 from division_game.libs.utils import format_number
 
 
@@ -56,6 +57,13 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		nodes_evaluated: int,
 		avg_compute_time: float,
 	):
+		logger.info(f"""
+{state =}
+{move =}
+{player =}
+{nodes_evaluated =}
+Average compute time: {avg_compute_time:.3f} ms
+""")
 		row_index = self.game_log_table.rowCount()
 		self.game_log_table.insertRow(row_index)
 		for i in range(self.game_log_table.columnCount()):
