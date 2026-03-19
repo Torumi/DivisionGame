@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'division_game/form_sources/MainWindowForm.ui'
+# Form implementation generated from reading ui file 'division_game\form_sources\MainWindowForm.ui'
 #
 # Created by: PyQt6 UI code generator 6.4.0
 #
@@ -12,7 +12,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 class Ui_MainWindow(object):
     def setupUi(self, MainWindow):
         MainWindow.setObjectName("MainWindow")
-        MainWindow.resize(384, 518)
+        MainWindow.resize(384, 534)
         MainWindow.setStyleSheet("")
         self.centralwidget = QtWidgets.QWidget(MainWindow)
         self.centralwidget.setObjectName("centralwidget")
@@ -98,6 +98,37 @@ class Ui_MainWindow(object):
         self.horizontalLayout_3.addWidget(self.player2_button)
         self.verticalLayout_2.addWidget(self.frame_2)
         self.stackedWidget.addWidget(self.player_choice_page)
+        self.algo_choice_page = QtWidgets.QWidget()
+        self.algo_choice_page.setObjectName("algo_choice_page")
+        self.verticalLayout_14 = QtWidgets.QVBoxLayout(self.algo_choice_page)
+        self.verticalLayout_14.setObjectName("verticalLayout_14")
+        self.label_2 = QtWidgets.QLabel(self.algo_choice_page)
+        font = QtGui.QFont()
+        font.setPointSize(16)
+        font.setBold(True)
+        self.label_2.setFont(font)
+        self.label_2.setAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+        self.label_2.setObjectName("label_2")
+        self.verticalLayout_14.addWidget(self.label_2)
+        self.frame_4 = QtWidgets.QFrame(self.algo_choice_page)
+        self.frame_4.setMaximumSize(QtCore.QSize(16777215, 61))
+        font = QtGui.QFont()
+        font.setPointSize(20)
+        self.frame_4.setFont(font)
+        self.frame_4.setFrameShape(QtWidgets.QFrame.Shape.StyledPanel)
+        self.frame_4.setFrameShadow(QtWidgets.QFrame.Shadow.Raised)
+        self.frame_4.setObjectName("frame_4")
+        self.horizontalLayout_8 = QtWidgets.QHBoxLayout(self.frame_4)
+        self.horizontalLayout_8.setContentsMargins(0, 0, 0, 0)
+        self.horizontalLayout_8.setObjectName("horizontalLayout_8")
+        self.minimax_button = QtWidgets.QPushButton(self.frame_4)
+        self.minimax_button.setObjectName("minimax_button")
+        self.horizontalLayout_8.addWidget(self.minimax_button)
+        self.alphabeta_button = QtWidgets.QPushButton(self.frame_4)
+        self.alphabeta_button.setObjectName("alphabeta_button")
+        self.horizontalLayout_8.addWidget(self.alphabeta_button)
+        self.verticalLayout_14.addWidget(self.frame_4)
+        self.stackedWidget.addWidget(self.algo_choice_page)
         self.main_game_page = QtWidgets.QWidget()
         self.main_game_page.setObjectName("main_game_page")
         self.verticalLayout_3 = QtWidgets.QVBoxLayout(self.main_game_page)
@@ -347,7 +378,7 @@ class Ui_MainWindow(object):
         MainWindow.setCentralWidget(self.centralwidget)
 
         self.retranslateUi(MainWindow)
-        self.stackedWidget.setCurrentIndex(0)
+        self.stackedWidget.setCurrentIndex(2)
         QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
     def retranslateUi(self, MainWindow):
@@ -359,6 +390,9 @@ class Ui_MainWindow(object):
         self.label.setText(_translate("MainWindow", "Choose the first player"))
         self.player1_button.setText(_translate("MainWindow", "{}"))
         self.player2_button.setText(_translate("MainWindow", "{}"))
+        self.label_2.setText(_translate("MainWindow", "Choose an AI serach algorithm"))
+        self.minimax_button.setText(_translate("MainWindow", "MiniMax"))
+        self.alphabeta_button.setText(_translate("MainWindow", "Alpha-Beta"))
         self.player1_score_label.setText(_translate("MainWindow", "{} Score"))
         self.player1_score_value.setText(_translate("MainWindow", "{}"))
         self.bank_score_label.setText(_translate("MainWindow", "Bank Score"))

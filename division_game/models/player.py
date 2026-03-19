@@ -8,6 +8,8 @@ from division_game.domain import Move
 from division_game.models.game_model import GameModel
 from division_game.settings import AI_PLAYER_MOVE_DELAY_MS
 
+Algo = Literal["minimax", "alpha_beta"]
+
 
 class PlayerBase(QObject):
 	name: str
@@ -72,7 +74,6 @@ class ComputerPlayer(PlayerBase):
 	"""
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
-	Algo = Literal["minimax", "alpha_beta"]
 
 	def __init__(
 		self,
