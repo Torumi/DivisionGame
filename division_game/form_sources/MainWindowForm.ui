@@ -548,7 +548,7 @@
                   <number>0</number>
                  </property>
                  <item>
-                  <widget class="QLabel" name="current_palyer_label">
+                  <widget class="QLabel" name="current_player_label">
                    <property name="maximumSize">
                     <size>
                      <width>16777215</width>
@@ -581,6 +581,31 @@
                    </property>
                    <property name="text">
                     <string>&lt;div style=&quot;color:green&quot;&gt;winner&lt;/div&gt;</string>
+                   </property>
+                   <property name="textFormat">
+                    <enum>Qt::RichText</enum>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignCenter</set>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QLabel" name="deadlock_resolved_label">
+                   <property name="maximumSize">
+                    <size>
+                     <width>16777215</width>
+                     <height>30</height>
+                    </size>
+                   </property>
+                   <property name="font">
+                    <font>
+                     <pointsize>12</pointsize>
+                     <bold>true</bold>
+                    </font>
+                   </property>
+                   <property name="text">
+                    <string>&lt;div style=&quot;color:red&quot;&gt;Deadlock resolved&lt;/div&gt;</string>
                    </property>
                    <property name="textFormat">
                     <enum>Qt::RichText</enum>

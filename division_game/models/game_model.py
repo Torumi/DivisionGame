@@ -11,6 +11,7 @@ class GameModel(QObject):
 	_current_player_id: Optional[int]
 	_current_state: Optional[State]
 	game_tree: Optional[GameTree]
+	session_id: int
 	current_number_changed = pyqtSignal(int)
 	current_player_id_changed = pyqtSignal(int)
 	player1_score_changed = pyqtSignal(int)
@@ -24,6 +25,16 @@ class GameModel(QObject):
 		self._current_player_id = None
 		self._current_state = None
 		self.game_tree = None
+		self.session_id = 0
+		logger.info(f"Game model init, session_id={self.session_id}")
+
+	def reset(self) -> None:
+		"""Drop the current match state and invalidate pending async callbacks."""
+		self.session_id += 1
+		self._current_player_id = None
+		self._current_state = None
+		self.game_tree = None
+		logger.info(f"Game model reset, new session_id={self.session_id}")
 
 	@property
 	def current_number(self) -> int:
