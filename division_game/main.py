@@ -19,14 +19,19 @@ from division_game.libs.utils import (
 	str_to_num,
 )
 from division_game.models.game_model import GameModel
-from division_game.models.player import ComputerPlayer, HumanPlayer, PlayerBase
+from division_game.models.player import (
+	Algo,
+	ComputerPlayer,
+	HumanPlayer,
+	PlayerBase,
+)
 from division_game.settings import STYLESHEET_PATH
 from division_game.widgets.game_log_widget import GameLogWidget
 
 
 class MainWindow(QMainWindow, Ui_MainWindow):
-	player_1: PlayerBase
-	player_2: PlayerBase
+	player_1: HumanPlayer
+	player_2: ComputerPlayer
 	players_map: dict[int, PlayerBase]
 	current_player_template: Optional[str] = None
 
@@ -100,6 +105,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		self.game_model.move_applied.connect(self.update_game_log)
 		self.game_model.move_applied.connect(self.update_deadlock_label)
 		self.restart_button.clicked.connect(self.restart)
+		self.minimax_button.clicked.connect(self.on_minimax_algo_chosen)
+		self.alphabeta_button.clicked.connect(self.on_alpha_beta_algo_chosen)
 
 	def init_ui_fields(self):
 		self.winner_label.hide()
@@ -155,7 +162,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		)
 		print(f"Initial number chosen: {self.game_model.current_number}")
 		self.stackedWidget.setCurrentIndex(
-			self.stackedWidget.indexOf(self.player_choice_page)
+			self.stackedWidget.indexOf(self.algo_choice_page)
 		)
 
 	@pyqtSlot()
@@ -173,6 +180,21 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		)
 		self.game_log_widget.add_log_entry(
 			self.game_model.current_state, "-", "-"
+		)
+
+	@pyqtSlot()
+	def on_minimax_algo_chosen(self):
+		self.on_algo_choice_made("minimax")
+
+	@pyqtSlot()
+	def on_alpha_beta_algo_chosen(self):
+		self.on_algo_choice_made("alpha_beta")
+
+	def on_algo_choice_made(self, algo_name: Algo):
+		self.player_2.set_algorithm(algo_name)
+		logger.info(f"AI algorithm set to {algo_name}")
+		self.stackedWidget.setCurrentIndex(
+			self.stackedWidget.indexOf(self.player_choice_page)
 		)
 
 	@pyqtSlot(int)
