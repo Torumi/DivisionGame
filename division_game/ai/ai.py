@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
 from division_game import settings
+from division_game.libs.time_storage import TimeStorage
+from division_game.libs.utils import measure_time
 
 if TYPE_CHECKING:
 	from division_game.domain import Move
@@ -65,6 +67,7 @@ class SearchAlgoBase(ABC):
 			raise ValueError(
 				f"max_player_idx must be 0 or 1, got {max_player_idx}"
 			)
+		self.nodes_evaluated = 0
 		self.max_player_idx = max_player_idx
 
 	def evaluate(self, node: Node) -> float:
@@ -88,7 +91,7 @@ class SearchAlgoBase(ABC):
 			node.state.player_score[self.max_player_idx]
 			- node.state.player_score[min_player_idx]
 		)
-
+		self.nodes_evaluated += 1
 		if node.state.terminal:
 			return float(score_diff * settings.HEURISTIC_WIN_MULTIPLIER)
 
@@ -124,7 +127,7 @@ class MiniMax(SearchAlgoBase):
 	"""
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
-
+	@measure_time("MiniMax compute", callback=TimeStorage().add_time)
 	def compute(
 		self, node: Node, is_maximizing: bool, depth: int | None = None
 	) -> SearchResult:
@@ -147,6 +150,11 @@ class MiniMax(SearchAlgoBase):
 				deeply enough).
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
+		return self._search(node, is_maximizing, depth)
+
+	def _search(
+		self, node: Node, is_maximizing: bool, depth: int | None = None
+	) -> SearchResult:
 		if depth is None:
 			depth = settings.AI_MAX_DEPTH
 
@@ -165,7 +173,7 @@ class MiniMax(SearchAlgoBase):
 		compare = operator.gt if is_maximizing else operator.lt
 
 		for move, child in node.children.items():
-			child_result = self.compute(child, not is_maximizing, depth - 1)
+			child_result = self._search(child, not is_maximizing, depth - 1)
 			visited_nodes += child_result.visited_nodes
 
 			if compare(child_result.score, best_eval):
@@ -185,6 +193,7 @@ class AlphaBeta(SearchAlgoBase):
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 
+	@measure_time("AlphaBeta compute", callback=TimeStorage().add_time)
 	def compute(
 		self, node: Node, is_maximizing: bool, depth: int | None = None
 	) -> SearchResult:

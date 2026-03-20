@@ -1,4 +1,8 @@
+import functools
 import re
+import time
+from collections.abc import Callable
+from typing import Optional
 
 import numpy as np
 
@@ -57,3 +61,29 @@ def str_to_num(number_str: str) -> int | float:
 		return float(number_str)
 	else:
 		return int(number_str)
+
+
+def measure_time(
+	name: Optional[str] = None,
+	callback: Optional[Callable[[float], ...]] = None,
+):
+	def decorator(func: Callable[..., ...]) -> Callable[..., ...]:
+		nonlocal name
+		if name is None:
+			name = func.__name__
+
+		@functools.wraps(func)
+		def wrapper(*args, **kwargs):
+			start_time = time.perf_counter()
+			result = func(*args, **kwargs)
+			end_time = time.perf_counter()
+			execution_time = (end_time - start_time) * 1000
+			if name:
+				print(f"{name}: {execution_time:.3f} ms")
+			if callback is not None:
+				callback(execution_time)
+			return result
+
+		return wrapper
+
+	return decorator

@@ -114,6 +114,10 @@ class ComputerPlayer(PlayerBase):
 			else MiniMax(max_player_idx=self.player_id)
 		)
 
+	@property
+	def nodes_evaluated(self) -> int:
+		return self._search.nodes_evaluated
+
 	def set_algorithm(self, algo: Algo) -> None:
 		"""Switch the search algorithm at runtime.
 
