@@ -81,7 +81,7 @@ class Ui_GameLogForm(object):
 
     def retranslateUi(self, GameLogForm):
         _translate = QtCore.QCoreApplication.translate
-        GameLogForm.setWindowTitle(_translate("GameLogForm", "Form"))
+        GameLogForm.setWindowTitle(_translate("GameLogForm", "Game Log"))
         self.game_log_label.setText(_translate("GameLogForm", "Game log"))
         self.game_log_table.setSortingEnabled(False)
         item = self.game_log_table.horizontalHeaderItem(0)
