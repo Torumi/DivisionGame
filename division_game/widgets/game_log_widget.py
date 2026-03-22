@@ -58,11 +58,11 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		avg_compute_time: float,
 	):
 		logger.info(f"""
-{state =}
-{move =}
-{player =}
-{nodes_evaluated =}
-Average compute time: {avg_compute_time:.3f} ms
+{state = }
+{move = }
+{player = }
+{nodes_evaluated = }
+Average compute time = {avg_compute_time:.3f} ms
 """)
 		row_index = self.game_log_table.rowCount()
 		self.game_log_table.insertRow(row_index)
