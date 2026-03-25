@@ -259,13 +259,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 	def update_game_log(self, state: State, move: Move, player_id: int):
 		player_name = self.players_map[player_id].name
 		nodes_evaluated = self.player_2.nodes_evaluated
+		nodes_generated = self.game_model.game_tree.node_counter
+		avg_compute_time = TimeStorage().avg_time
 		self.game_log_widget.add_log_entry(
 			state,
 			move.name,
 			player_name,
-			self.game_model.game_tree.node_counter,
+			nodes_generated,
 			nodes_evaluated,
-			TimeStorage().avg_time,
+			avg_compute_time,
 		)
 
 	@pyqtSlot(State, Move, int)
