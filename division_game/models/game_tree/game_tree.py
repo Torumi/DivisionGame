@@ -72,6 +72,7 @@ class GameTree:
 	root: Node
 	first_player_idx: Literal[0, 1]
 	_max_depth: int | None
+	node_counter: int
 
 	def __init__(
 		self,
@@ -80,6 +81,7 @@ class GameTree:
 		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
 		| None = None,
 	):
+		self.node_counter = 0
 		if first_player_idx not in (0, 1):
 			raise ValueError(
 				f"Player index {first_player_idx} not allowed - use 0 or 1."
@@ -93,10 +95,10 @@ class GameTree:
 		self.first_player_idx = first_player_idx
 		self._max_depth = settings.AI_MAX_DEPTH
 		self.root = Node(state=State.initial(initial_number))
+		self.node_counter += 1
 		self.on_node_expand = on_node_expand
 		if self.on_node_expand is not None:
 			self.on_node_expand(self.root, self.first_player_idx, 0)
-
 		self._build_tree(self.on_node_expand)
 
 	def apply_move(
@@ -189,6 +191,7 @@ class GameTree:
 			for move in possible_moves:
 				player_idx = (self.first_player_idx + depth) % 2
 				state = GameRules.apply_move(node.state, move, player_idx)
+				self.node_counter += 1
 
 				children[move] = Node(
 					state=state,

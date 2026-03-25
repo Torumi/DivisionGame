@@ -15,8 +15,9 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 	PLAYER1_SCORE_COL = 4
 	PLAYER2_SCORE_COL = 5
 	BANK_SCORE_COL = 6
-	NODES_EVAL_COL = 7
-	AVG_COMPUTE_TIME_COL = 8
+	NODES_GEN_COL = 7
+	NODES_EVAL_COL = 8
+	AVG_COMPUTE_TIME_COL = 9
 
 	def __init__(self, parent=None):
 		super().__init__(parent)
@@ -49,11 +50,12 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		).setText(self.player_2_score_template.format(name))
 		self.game_log_table.resizeColumnToContents(self.PLAYER2_SCORE_COL)
 
-	def add_log_entry(
+	def add_log_entry(  # noqa: PLR0913
 		self,
 		state: State,
 		move: str,
 		player: str,
+		nodes_generated: int,
 		nodes_evaluated: int,
 		avg_compute_time: float,
 	):
@@ -61,6 +63,7 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 {state = }
 {move = }
 {player = }
+{nodes_generated = }
 {nodes_evaluated = }
 Average compute time = {avg_compute_time:.3f} ms
 """)
@@ -87,6 +90,9 @@ Average compute time = {avg_compute_time:.3f} ms
 		)
 		self.game_log_table.item(row_index, self.BANK_SCORE_COL).setText(
 			str(state.bank_score)
+		)
+		self.game_log_table.item(row_index, self.NODES_GEN_COL).setText(
+			format_number(nodes_generated)
 		)
 		self.game_log_table.item(row_index, self.NODES_EVAL_COL).setText(
 			format_number(nodes_evaluated)

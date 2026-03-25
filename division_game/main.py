@@ -183,6 +183,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 			self.game_model.current_state,
 			"-",
 			"-",
+			self.game_model.game_tree.node_counter,
 			self.player_2.nodes_evaluated,
 			TimeStorage().avg_time,
 		)
@@ -262,6 +263,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 			state,
 			move.name,
 			player_name,
+			self.game_model.game_tree.node_counter,
 			nodes_evaluated,
 			TimeStorage().avg_time,
 		)

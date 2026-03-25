@@ -159,6 +159,11 @@
         </column>
         <column>
          <property name="text">
+          <string>Nodes generated</string>
+         </property>
+        </column>
+        <column>
+         <property name="text">
           <string>Nodes evaluated</string>
          </property>
         </column>
