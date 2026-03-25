@@ -1,9 +1,11 @@
 """division_game.ai.ai
 
-Search algorithms and evaluation heuristics.
+Search algorithms and evaluation heuristics for the division game.
 
-This module provides the evaluation function, minimax, and alpha-beta
-pruning algorithms to determine the best move for a player.
+Provides ``SearchAlgoBase.evaluate`` (terminal and depth-cutoff scoring),
+``MiniMax``, and ``AlphaBeta`` implementations. ``compute`` expects a
+``Node`` whose children are already built (e.g. by ``GameTree``). Optional
+timing of ``compute`` is recorded via ``measure_time`` / ``TimeStorage``.
 """
 
 # AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
@@ -26,12 +28,13 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True)
 class SearchResult:
-	"""Container for the result of a search algorithm computation.
+	"""Outcome of a ``compute`` call from a single position.
 
 	Attributes:
-		score: The evaluated score from the maximizing player's perspective.
-		move: The best move found, or None if at a terminal/leaf node.
-		visited_nodes: Total number of nodes visited during the search.
+		score: Best achievable score from the maximizing player's perspective.
+		move: Best move from this node, or None if the node is terminal or at
+			depth cutoff (no outgoing choice in the search sense).
+		visited_nodes: Nodes counted in this subtree (including the starting node).
 	"""
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
@@ -42,13 +45,14 @@ class SearchResult:
 
 
 class SearchAlgoBase(ABC):
-	"""Abstract base class for game tree search algorithms.
+	"""Abstract base for minimax-style search on a built game tree.
 
-	Provides a common interface and shared evaluation logic for search
-	algorithms (e.g. Minimax, Alpha-Beta pruning) used in the division game.
+	Subclasses implement ``compute``; ``evaluate`` scores leaf/cutoff positions.
+	``nodes_evaluated`` increments on each ``evaluate`` call (heuristic or terminal).
 
 	Attributes:
-		max_player_idx: Index (0 or 1) of the player being maximized.
+		max_player_idx: Player index (0 or 1) whose score is maximized.
+		nodes_evaluated: Count of ``evaluate`` invocations for this instance.
 	"""
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
@@ -71,19 +75,17 @@ class SearchAlgoBase(ABC):
 		self.max_player_idx = max_player_idx
 
 	def evaluate(self, node: Node) -> float:
-		"""Evaluate a node from the maximizing player's perspective.
+		"""Static evaluation at a search frontier (depth limit or terminal).
 
-		For terminal nodes, returns a weighted score difference to indicate
-		a win or loss. For non-terminal nodes, combines the score difference
-		with a weighted bank score as a heuristic estimate.
+		Terminal: weighted score difference. Non-terminal cutoff: same difference
+		plus bank contribution (see settings). Increments ``nodes_evaluated``.
 
 		Args:
-			node: The game tree node to evaluate.
+			node: Node whose ``state`` is scored.
 
 		Returns:
-			A float representing the heuristic value of the node. Positive
-			values favor the maximizing player; negative values favor the
-			minimizing player. Returns 0.0 for a draw at a terminal node.
+			Utility for ``max_player_idx``; positive favors them, negative the opponent.
+			Equal scores at a terminal give ``0.0``.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		min_player_idx = 1 - self.max_player_idx
@@ -104,26 +106,25 @@ class SearchAlgoBase(ABC):
 	def compute(
 		self, node: Node, is_maximizing: bool, depth: int | None = None
 	) -> SearchResult:
-		"""Run the search algorithm from the given node.
+		"""Search from ``node`` for ``depth`` plies; requires populated ``children``.
 
 		Args:
-			node: The root node to search from.
-			is_maximizing: True if the current player is maximizing, False otherwise.
-			depth: Maximum search depth. Defaults to settings.AI_MAX_DEPTH if None.
+			node: Root of the subtree to search.
+			is_maximizing: Whether the side to move at ``node`` is the maximizer.
+			depth: Remaining depth; ``None`` uses ``settings.AI_MAX_DEPTH``.
 
 		Returns:
-			A SearchResult containing the best score, best move, and node count.
+			Best score, best child move, and visit count for this search.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		pass
 
 
 class MiniMax(SearchAlgoBase):
-	"""Minimax search algorithm for two-player zero-sum games.
+	"""Full-width minimax to fixed depth (no alpha-beta pruning).
 
-	Exhaustively searches the game tree up to a given depth, alternating
-	between maximizing and minimizing players at each level. No pruning is
-	applied, so all nodes within the depth limit are visited.
+	Visits every branch within the depth limit. ``compute`` is timed when the
+	``measure_time`` decorator is active.
 	"""
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
@@ -131,23 +132,18 @@ class MiniMax(SearchAlgoBase):
 	def compute(
 		self, node: Node, is_maximizing: bool, depth: int | None = None
 	) -> SearchResult:
-		"""Run the Minimax algorithm from the given node.
-
-		Recursively evaluates all children up to `depth` levels deep,
-		returning the move that leads to the best outcome for the current player.
+		"""Minimax from ``node``; delegates to ``_search``.
 
 		Args:
-			node: The current game tree node.
-			is_maximizing: True if the current player is maximizing.
-			depth: Remaining search depth. Defaults to settings.AI_MAX_DEPTH if None.
+			node: Position to move from.
+			is_maximizing: Max or min at this ply.
+			depth: Remaining plies; ``None`` → ``AI_MAX_DEPTH``.
 
 		Returns:
-			A SearchResult with the best score, the move leading to it, and
-			the total number of nodes visited.
+			Best value, chosen move, and subtree visit count.
 
 		Raises:
-			ValueError: If a non-terminal node has no children (tree not built
-				deeply enough).
+			ValueError: Non-terminal ``node`` with empty ``children``.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		return self._search(node, is_maximizing, depth)
@@ -184,11 +180,9 @@ class MiniMax(SearchAlgoBase):
 
 
 class AlphaBeta(SearchAlgoBase):
-	"""Alpha-Beta pruning search algorithm for two-player zero-sum games.
+	"""Minimax with alpha-beta pruning (same move choice as minimax, fewer nodes).
 
-	An optimized variant of Minimax that prunes branches which cannot
-	influence the final decision, significantly reducing the number of
-	nodes evaluated without affecting the result.
+	``compute`` is timed when the ``measure_time`` decorator is active.
 	"""
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
@@ -197,19 +191,15 @@ class AlphaBeta(SearchAlgoBase):
 	def compute(
 		self, node: Node, is_maximizing: bool, depth: int | None = None
 	) -> SearchResult:
-		"""Run the Alpha-Beta search from the given node.
-
-		Initializes alpha/beta bounds and delegates to the internal
-		recursive search method.
+		"""Alpha-beta from ``node`` with initial ``(-inf, +inf)`` window.
 
 		Args:
-			node: The root node to search from.
-			is_maximizing: True if the current player is maximizing.
-			depth: Maximum search depth. Defaults to settings.AI_MAX_DEPTH if None.
+			node: Root of the search.
+			is_maximizing: Max or min at this ply.
+			depth: Remaining plies; ``None`` → ``AI_MAX_DEPTH``.
 
 		Returns:
-			A SearchResult with the best score, the best move, and the total
-			number of nodes visited.
+			Best value, best move, and number of nodes visited in this search.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		if depth is None:

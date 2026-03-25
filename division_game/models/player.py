@@ -63,14 +63,15 @@ class HumanPlayer(PlayerBase):
 
 
 class ComputerPlayer(PlayerBase):
-	"""AI-controlled player that automatically selects and applies moves.
+	"""Qt player that runs minimax/alpha-beta on ``GameModel.game_tree`` and applies the best move.
 
-	Wraps a search algorithm (Minimax or Alpha-Beta pruning) and hooks into
-	the game model's turn signal to trigger moves automatically when it is
-	this player's turn.
+	Subscribes to ``current_player_id_changed``. When it becomes this player's
+	turn, ``make_automove`` is scheduled after ``AI_PLAYER_MOVE_DELAY_MS``.
+	The shared ``GameTree`` on the model must stay in sync via
+	``GameModel.apply_move`` (tree ``apply_move`` + state update).
 
-	Attributes:
-		Algo: Literal type alias for the supported algorithm names.
+	Algorithm choice uses the module-level ``Algo`` type; pass ``algo`` to
+	``__init__`` or call ``set_algorithm`` from the UI.
 	"""
 
 	# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
@@ -82,13 +83,13 @@ class ComputerPlayer(PlayerBase):
 		game_model: GameModel,
 		algo: Algo = "alpha_beta",
 	):
-		"""Initialize the computer player and connect to the game model.
+		"""Wire the player to ``game_model`` and subscribe to turn changes.
 
 		Args:
-			name: Display name of the player.
-			player_id: Index of this player (0 or 1).
-			game_model: The shared game model instance.
-			algo: Search algorithm to use. Defaults to "alpha_beta".
+			name: Shown in the UI.
+			player_id: This AI's index (0 or 1); passed to search as ``max_player_idx``.
+			game_model: Model that owns ``game_tree`` (created when the first player is chosen).
+			algo: ``"alpha_beta"`` or ``"minimax"``.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		super().__init__(name, player_id, game_model)
@@ -116,13 +117,14 @@ class ComputerPlayer(PlayerBase):
 
 	@property
 	def nodes_evaluated(self) -> int:
+		"""Number of ``evaluate`` calls in the current search backend instance."""
 		return self._search.nodes_evaluated
 
 	def set_algorithm(self, algo: Algo) -> None:
-		"""Switch the search algorithm at runtime.
+		"""Replace ``_search``; ``nodes_evaluated`` resets on the new instance.
 
 		Args:
-			algo: The algorithm to switch to — "minimax" or "alpha_beta".
+			algo: ``"minimax"`` or ``"alpha_beta"``.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		self._algo = algo
@@ -130,14 +132,13 @@ class ComputerPlayer(PlayerBase):
 
 	@pyqtSlot(int)
 	def _on_current_player_changed(self, current_id: int) -> None:
-		"""Slot called when the active player changes.
+		"""If ``current_id`` is us, schedule ``make_automove`` after the move delay.
 
-		Ignores the signal if it is not this player's turn. Otherwise,
-		defers the move via QTimer to allow the UI to update first and
-		avoid re-entering during signal emission.
+		Captures ``game_model.session_id`` so a delayed callback is ignored after
+		a model reset/new game.
 
 		Args:
-			current_id: The player ID of whoever's turn it just became.
+			current_id: Player whose turn just started.
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		if current_id != self.player_id:
@@ -149,13 +150,14 @@ class ComputerPlayer(PlayerBase):
 		)
 
 	def make_automove(self, expected_session_id: int | None = None) -> None:
-		"""Compute and apply the best move for the current game state.
+		"""Run search on ``game_model.game_tree.root`` and ``apply_move`` if a move is found.
 
-		Builds a game tree from the current state, runs the search algorithm,
-		and applies the resulting move to the game model. Does nothing if:
-		- It is no longer this player's turn (guards against deferred stale calls).
-		- The game state is missing or already terminal.
-		- The search returns no valid move.
+		No-op if ``expected_session_id`` does not match ``game_model.session_id``,
+		if it is not this player's turn, if there is no state/tree, if the state
+		is terminal, or if ``compute`` returns no move.
+
+		Args:
+			expected_session_id: If set, must equal the model's ``session_id`` (from the timer).
 		"""
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		if (
