@@ -23,16 +23,18 @@ changing the tree-building logic.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Literal
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal, TypeAlias
 
 from division_game import settings
 from division_game.domain import GameRules, Move, State
 from division_game.models.game_tree.node import Node
 
 if TYPE_CHECKING:
-	from collections.abc import Callable
-
 	from _typeshed import SupportsWrite
+
+PlayerIdx: TypeAlias = Literal[0, 1]
+OnNodeExpand: TypeAlias = Callable[[Node, Literal[0, 1], int], None]
 
 
 class GameTree:
@@ -70,16 +72,16 @@ class GameTree:
 	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	root: Node
-	first_player_idx: Literal[0, 1]
-	_max_depth: int | None
 	node_counter: int
+	first_player_idx: PlayerIdx
+	_max_depth: int | None
+	on_node_expand: OnNodeExpand
 
 	def __init__(
 		self,
-		first_player_idx: Literal[0, 1],
+		first_player_idx: PlayerIdx,
 		initial_number: int,
-		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
-		| None = None,
+		on_node_expand: OnNodeExpand | None = None,
 	):
 		self.node_counter = 0
 		if first_player_idx not in (0, 1):
@@ -92,14 +94,17 @@ class GameTree:
 				f"Number reached minimum limit already: {settings.NUMBER_MIN_VALUE}"
 			)
 
-		self.first_player_idx = first_player_idx
-		self._max_depth = settings.AI_MAX_DEPTH
 		self.root = Node(state=State.initial(initial_number))
 		self.node_counter += 1
+
+		self.first_player_idx = first_player_idx
+		self._max_depth = settings.AI_MAX_DEPTH
+
 		self.on_node_expand = on_node_expand
 		if self.on_node_expand is not None:
 			self.on_node_expand(self.root, self.first_player_idx, 0)
-		self._build_tree(self.on_node_expand)
+
+		self._build_tree()
 
 	def apply_move(
 		self,
@@ -133,32 +138,15 @@ class GameTree:
 		self.root = self.root.children[move]
 		self.first_player_idx ^= 1
 
-		self._build_tree(self.on_node_expand)
+		self._build_tree()
 
-	def _build_tree(
-		self,
-		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
-		| None = None,
-	) -> None:
-		"""Expand the current root down to the configured maximum depth.
-
-		Parameters
-		----------
-		on_node_expand:
-			Optional callback invoked for each newly created child node during
-			expansion (and for the root node in constructor).
-		"""
+	def _build_tree(self) -> None:
+		"""Expand the current root down to the configured maximum depth."""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
-		self.__build_recursive(self.root, on_node_expand=on_node_expand)
+		self.__build_recursive(self.root)
 
-	def __build_recursive(
-		self,
-		node: Node,
-		depth: int = 0,
-		on_node_expand: Callable[[Node, Literal[0, 1], int], None]
-		| None = None,
-	) -> None:
+	def __build_recursive(self, node: Node, depth: int = 0) -> None:
 		"""Recursively expand a subtree.
 
 		This method lazily generates `node.children` (only once per node) and
@@ -171,10 +159,6 @@ class GameTree:
 
 		depth:
 			Current depth from the tree root.
-
-		on_node_expand:
-			Optional callback invoked for each newly created child node at
-			`depth + 1` during expansion.
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
@@ -197,8 +181,8 @@ class GameTree:
 					state=state,
 				)
 
-				if on_node_expand is not None:
-					on_node_expand(
+				if self.on_node_expand is not None:
+					self.on_node_expand(
 						children[move], self.first_player_idx, depth + 1
 					)
 
@@ -206,7 +190,7 @@ class GameTree:
 
 		for child in children.values():
 			if not child.state.terminal:
-				self.__build_recursive(child, depth + 1, on_node_expand)
+				self.__build_recursive(child, depth + 1)
 
 	def debug_print_tree(
 		self,
