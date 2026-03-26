@@ -1,16 +1,21 @@
-from typing import Literal, Optional
+from typing import Literal, Optional, TypeAlias
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
+from division_game import settings
+from division_game.ai import evaluate
 from division_game.domain import GameRules, Move, State
 from division_game.libs.logger import logger
-from division_game.models.game_tree import GameTree
+from division_game.models.game_tree import GameTree, Node
+
+PlayerIdx: TypeAlias = Literal[0, 1]
 
 
 class GameModel(QObject):
 	_current_player_id: Optional[int]
 	_current_state: Optional[State]
 	game_tree: Optional[GameTree]
+	game_tree_node_counter: int
 	session_id: int
 	current_number_changed = pyqtSignal(int)
 	current_player_id_changed = pyqtSignal(int)
@@ -25,15 +30,17 @@ class GameModel(QObject):
 		self._current_player_id = None
 		self._current_state = None
 		self.game_tree = None
+		self.game_tree_node_counter = 0
 		self.session_id = 0
 		logger.info(f"Game model init, session_id={self.session_id}")
 
 	def reset(self) -> None:
-		"""Drop the current match state and invalidate pending async callbacks."""
+		"""Drop the current match state, tree, and invalidate pending async callbacks."""
 		self.session_id += 1
 		self._current_player_id = None
 		self._current_state = None
 		self.game_tree = None
+		self.game_tree_node_counter = 0
 		logger.info(f"Game model reset, new session_id={self.session_id}")
 
 	@property
@@ -44,7 +51,7 @@ class GameModel(QObject):
 	def current_number(self, value: int) -> None:
 		if self.current_state is not None:
 			raise ValueError(
-				"This setter can only be called if not initial state was set."
+				"This setter can only be called before the initial state is set."
 			)
 		self.current_state = State.initial(value)
 
@@ -66,10 +73,28 @@ class GameModel(QObject):
 
 	@current_player_id.setter
 	def current_player_id(self, value: int) -> None:
+		def on_node_expand(
+			node: Node,
+			first_player_idx: PlayerIdx,
+			depth: int,
+		) -> None:
+			# external node counter
+			self.game_tree_node_counter += 1
+
+			# heuristic evaluation
+			if depth == settings.AI_MAX_DEPTH or node.state.terminal:
+				node.value = evaluate(
+					node, max_player_idx=settings.AI_PLAYER_IDX
+				)
+
 		if self.current_player_id is None:
+			self.game_tree_node_counter = 0
 			self.game_tree = GameTree(
-				initial_number=self.current_number, first_player_idx=value
+				initial_number=self.current_number,
+				first_player_idx=value,
+				on_node_expand=on_node_expand,
 			)
+
 		self._current_player_id = value
 		self.current_player_id_changed.emit(self._current_player_id)
 
@@ -85,23 +110,29 @@ class GameModel(QObject):
 	def bank_score(self) -> int:
 		return self.current_state.bank_score
 
-	def apply_move(self, player_id: Literal[0, 1], move: Move) -> None:
+	def apply_move(self, player_id: PlayerIdx, move: Move) -> None:
 		if self._current_state is None:
-			raise ValueError("Game Model has not initial state yet.")
+			raise ValueError("Game model has no initial state yet.")
+
 		logger.info(f"Applying move: {move} for player {player_id}")
 		logger.info(f"Current state: {self.current_state}")
+
 		new_state = GameRules.apply_move(self.current_state, move, player_id)
 		logger.info(f"New state: {new_state}")
+
 		self.move_applied.emit(new_state, move, player_id)
+
 		if new_state.was_deadlock:
 			logger.info(
 				f"Deadlock detected: {self.current_state.number // move.value}"
 			)
 		if new_state.terminal:
 			logger.info(f"Terminal value reached: {new_state.number}")
+
 		self.game_tree.apply_move(move)
 		self.current_state = new_state
 		self.current_player_id = self.next_player_id
+
 		if new_state.terminal:
 			self.stop_game()
 

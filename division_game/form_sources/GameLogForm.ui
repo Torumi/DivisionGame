@@ -164,7 +164,7 @@
         </column>
         <column>
          <property name="text">
-          <string>Nodes evaluated</string>
+          <string>Nodes visited</string>
          </property>
         </column>
         <column>

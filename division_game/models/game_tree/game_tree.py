@@ -72,7 +72,6 @@ class GameTree:
 	# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
 
 	root: Node
-	node_counter: int
 	first_player_idx: PlayerIdx
 	_max_depth: int | None
 	on_node_expand: OnNodeExpand
@@ -83,7 +82,6 @@ class GameTree:
 		initial_number: int,
 		on_node_expand: OnNodeExpand | None = None,
 	):
-		self.node_counter = 0
 		if first_player_idx not in (0, 1):
 			raise ValueError(
 				f"Player index {first_player_idx} not allowed - use 0 or 1."
@@ -95,16 +93,13 @@ class GameTree:
 			)
 
 		self.root = Node(state=State.initial(initial_number))
-		self.node_counter += 1
-
 		self.first_player_idx = first_player_idx
 		self._max_depth = settings.AI_MAX_DEPTH
-
 		self.on_node_expand = on_node_expand
 		if self.on_node_expand is not None:
 			self.on_node_expand(self.root, self.first_player_idx, 0)
 
-		self._build_tree()
+		self.__build_tree_recursive(self.root)
 
 	def apply_move(
 		self,
@@ -138,19 +133,14 @@ class GameTree:
 		self.root = self.root.children[move]
 		self.first_player_idx ^= 1
 
-		self._build_tree()
+		self.__build_tree_recursive(self.root)
 
-	def _build_tree(self) -> None:
-		"""Expand the current root down to the configured maximum depth."""
-		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
-
-		self.__build_recursive(self.root)
-
-	def __build_recursive(self, node: Node, depth: int = 0) -> None:
+	def __build_tree_recursive(self, node: Node, depth: int = 0) -> None:
 		"""Recursively expand a subtree.
 
 		This method lazily generates `node.children` (only once per node) and
-		then recursively expands children until `_max_depth` is reached.
+		then recursively expands children until `_max_depth` is reached. Skips
+		children generation for Nodes with already expanded children.
 
 		Parameters
 		----------
@@ -159,8 +149,18 @@ class GameTree:
 
 		depth:
 			Current depth from the tree root.
+
+		Raises
+		----------
+		ValueError
+			If the given depth is negative.
 		"""
 		# AI generated and human reviewed docstring. ChatGPT, 2026, GPT-5.2
+
+		if depth < 0:
+			raise ValueError(
+				f"Depth value cannot be negative, depth given: {depth}"
+			)
 
 		if (
 			self._max_depth is not None and depth >= self._max_depth
@@ -175,7 +175,6 @@ class GameTree:
 			for move in possible_moves:
 				player_idx = (self.first_player_idx + depth) % 2
 				state = GameRules.apply_move(node.state, move, player_idx)
-				self.node_counter += 1
 
 				children[move] = Node(
 					state=state,
@@ -190,7 +189,7 @@ class GameTree:
 
 		for child in children.values():
 			if not child.state.terminal:
-				self.__build_recursive(child, depth + 1)
+				self.__build_tree_recursive(child, depth + 1)
 
 	def debug_print_tree(
 		self,
@@ -250,10 +249,3 @@ class GameTree:
 		print(format_node(self.root), file=file)
 		_print(self.root)
 		print("=== END TREE ===\n", file=file)
-
-
-if __name__ == "__main__":
-	with open("test_game_tree.txt", "w", encoding="utf8") as f:
-		GameTree(
-			first_player_idx=0, initial_number=2_342_604
-		).debug_print_tree(file=f)

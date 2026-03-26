@@ -1,22 +1,23 @@
-from typing import Literal, Optional
+from typing import Literal, Optional, TypeAlias
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSlot
 from PyQt6.QtWidgets import QPushButton
 
-from division_game.ai.ai import AlphaBeta, MiniMax, SearchAlgoBase
+from division_game.ai import AlphaBeta, MiniMax, SearchAlgoBase
 from division_game.domain import Move
 from division_game.models.game_model import GameModel
 from division_game.settings import AI_PLAYER_MOVE_DELAY_MS
 
-Algo = Literal["minimax", "alpha_beta"]
+Algo: TypeAlias = Literal["minimax", "alpha_beta"]
+PlayerIdx: TypeAlias = Literal[0, 1]
 
 
 class PlayerBase(QObject):
 	name: str
-	player_id: Literal[0, 1]
-	current_player_id: Optional[Literal[0, 1]]
+	player_id: PlayerIdx
+	current_player_id: Optional[PlayerIdx]
 
-	def __init__(self, name, player_id: Literal[0, 1], game_model: GameModel):
+	def __init__(self, name, player_id: PlayerIdx, game_model: GameModel):
 		super().__init__()
 		self.name = name
 		self.player_id = player_id
@@ -30,7 +31,7 @@ class HumanPlayer(PlayerBase):
 	def __init__(
 		self,
 		name,
-		player_id: Literal[0, 1],
+		player_id: PlayerIdx,
 		game_model: GameModel,
 		move_buttons: dict[Move, QPushButton],
 	):
@@ -79,7 +80,7 @@ class ComputerPlayer(PlayerBase):
 	def __init__(
 		self,
 		name: str,
-		player_id: Literal[0, 1],
+		player_id: PlayerIdx,
 		game_model: GameModel,
 		algo: Algo = "alpha_beta",
 	):
@@ -95,6 +96,7 @@ class ComputerPlayer(PlayerBase):
 		super().__init__(name, player_id, game_model)
 		self._algo = algo
 		self._search = self._build_search(algo)
+		self.nodes_visited = 0
 		game_model.current_player_id_changed.connect(
 			self._on_current_player_changed
 		)
@@ -115,11 +117,6 @@ class ComputerPlayer(PlayerBase):
 			else MiniMax(max_player_idx=self.player_id)
 		)
 
-	@property
-	def nodes_evaluated(self) -> int:
-		"""Number of ``evaluate`` calls in the current search backend instance."""
-		return self._search.nodes_evaluated
-
 	def set_algorithm(self, algo: Algo) -> None:
 		"""Replace ``_search``; ``nodes_evaluated`` resets on the new instance.
 
@@ -129,6 +126,7 @@ class ComputerPlayer(PlayerBase):
 		# AI generated and human reviewed docstring. Claude, 2026, Sonnet 4.6
 		self._algo = algo
 		self._search = self._build_search(algo)
+		self.nodes_visited = 0
 
 	@pyqtSlot(int)
 	def _on_current_player_changed(self, current_id: int) -> None:
@@ -177,7 +175,10 @@ class ComputerPlayer(PlayerBase):
 			return
 
 		result = self._search.compute(
-			self.game_model.game_tree.root, is_maximizing=True
+			self.game_model.game_tree.root,
+			is_maximizing=True,
 		)
+		self.nodes_visited += result.visited_nodes
+
 		if result.move is not None:
 			self.game_model.apply_move(self.player_id, result.move)

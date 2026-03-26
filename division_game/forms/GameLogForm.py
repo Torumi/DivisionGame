@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'division_game\form_sources\GameLogForm.ui'
+# Form implementation generated from reading ui file 'division_game/form_sources/GameLogForm.ui'
 #
 # Created by: PyQt6 UI code generator 6.4.0
 #
@@ -103,6 +103,6 @@ class Ui_GameLogForm(object):
         item = self.game_log_table.horizontalHeaderItem(7)
         item.setText(_translate("GameLogForm", "Nodes generated"))
         item = self.game_log_table.horizontalHeaderItem(8)
-        item.setText(_translate("GameLogForm", "Nodes evaluated"))
+        item.setText(_translate("GameLogForm", "Nodes visited"))
         item = self.game_log_table.horizontalHeaderItem(9)
         item.setText(_translate("GameLogForm", "Avg compute time"))

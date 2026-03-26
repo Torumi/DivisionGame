@@ -16,7 +16,7 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 	PLAYER2_SCORE_COL = 5
 	BANK_SCORE_COL = 6
 	NODES_GEN_COL = 7
-	NODES_EVAL_COL = 8
+	NODES_VISITED_COL = 8
 	AVG_COMPUTE_TIME_COL = 9
 
 	def __init__(self, parent=None):
@@ -56,7 +56,7 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 		move: str,
 		player: str,
 		nodes_generated: int,
-		nodes_evaluated: int,
+		nodes_visited: int,
 		avg_compute_time: float,
 	):
 		logger.info(f"""
@@ -64,7 +64,7 @@ class GameLogWidget(QWidget, Ui_GameLogForm):
 {move = }
 {player = }
 {nodes_generated = }
-{nodes_evaluated = }
+{nodes_visited = }
 Average compute time = {avg_compute_time:.3f} ms
 """)
 		row_index = self.game_log_table.rowCount()
@@ -94,8 +94,8 @@ Average compute time = {avg_compute_time:.3f} ms
 		self.game_log_table.item(row_index, self.NODES_GEN_COL).setText(
 			format_number(nodes_generated)
 		)
-		self.game_log_table.item(row_index, self.NODES_EVAL_COL).setText(
-			format_number(nodes_evaluated)
+		self.game_log_table.item(row_index, self.NODES_VISITED_COL).setText(
+			format_number(nodes_visited)
 		)
 		self.game_log_table.item(row_index, self.AVG_COMPUTE_TIME_COL).setText(
 			f"{avg_compute_time:.3f} ms"

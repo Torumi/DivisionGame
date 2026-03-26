@@ -10,6 +10,7 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtWidgets import QApplication, QMainWindow
 
+from division_game import settings
 from division_game.domain import GameRules, Move, State
 from division_game.forms.MainWindowForm import Ui_MainWindow
 from division_game.libs.logger import logger
@@ -58,7 +59,6 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
 		self.game_model = GameModel()
 		self.game_log_widget = GameLogWidget()
-		# self.game_log_widget.show()
 
 		self.buttons_map = {
 			Move.DIVIDE_BY_2: self.divide_2_button,
@@ -67,10 +67,13 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		}
 
 		self.player_1 = HumanPlayer(
-			"Human Player", 0, self.game_model, self.buttons_map
+			"Human Player",
+			settings.HUMAN_PLAYER_IDX,
+			self.game_model,
+			self.buttons_map,
 		)
 		self.player_2 = ComputerPlayer(
-			"AI Player", 1, self.game_model, "alpha_beta"
+			"AI Player", settings.AI_PLAYER_IDX, self.game_model, "alpha_beta"
 		)
 		self.players_map: dict[int, PlayerBase] = {
 			self.player_1.player_id: self.player_1,
@@ -183,8 +186,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 			self.game_model.current_state,
 			"-",
 			"-",
-			self.game_model.game_tree.node_counter,
-			self.player_2.nodes_evaluated,
+			self.game_model.game_tree_node_counter,
+			self.player_2.nodes_visited,
 			TimeStorage().avg_time,
 		)
 
@@ -258,15 +261,16 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 	@pyqtSlot(State, Move, int)
 	def update_game_log(self, state: State, move: Move, player_id: int):
 		player_name = self.players_map[player_id].name
-		nodes_evaluated = self.player_2.nodes_evaluated
-		nodes_generated = self.game_model.game_tree.node_counter
+		nodes_generated = self.game_model.game_tree_node_counter
+		nodes_visited = self.player_2.nodes_visited
 		avg_compute_time = TimeStorage().avg_time
+
 		self.game_log_widget.add_log_entry(
 			state,
 			move.name,
 			player_name,
 			nodes_generated,
-			nodes_evaluated,
+			nodes_visited,
 			avg_compute_time,
 		)
 
@@ -284,6 +288,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 		logger.info("Restart requested by user")
 
 		self.game_model.reset()
+		self.player_2.nodes_visited = 0
 		self.game_log_widget.reset()
 		TimeStorage().reset()
 		self.init_ui_fields()
